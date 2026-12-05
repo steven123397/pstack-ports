@@ -5,9 +5,9 @@
       "role": "pstack 英文原文，所有 port 的保真基线",
       "repo": "https://github.com/cursor/plugins.git",
       "subdir": "pstack",
-      "version": "0.15.48",
-      "commit": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
-      "commitDate": "2026-11-23",
+      "version": "0.15.51",
+      "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+      "commitDate": "2026-12-03",
       "license": "MIT",
       "checkout": ".upstream/cursor-plugins",
       "sparse": ["pstack"]
@@ -44,7 +44,7 @@
     }
   },
   "counts": {
-    "skills": 59,
+    "skills": 60,
     "playbooks": 22,
     "principles": 24,
     "agents": 2

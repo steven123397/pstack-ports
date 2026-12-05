@@ -1,6 +1,6 @@
 # pstack-ports
 
-基于 [cursor/plugins 的 pstack](https://github.com/cursor/plugins/tree/main/pstack)（当前同步至 `0.15.48` @ `9e278fe`，MIT）维护的中文精译与平台迁移参考仓库。
+基于 [cursor/plugins 的 pstack](https://github.com/cursor/plugins/tree/main/pstack)（当前同步至 `0.15.51` @ `aa9d1df`，MIT）维护的中文精译与平台迁移参考仓库。
 
 ## 翻译说明
 
@@ -33,8 +33,8 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [`pstack-zh/`](pstack-zh/) | 忠于上游原版的中文精译版 `pstack`（当前版本 `0.15.48`） |
-| [`UPSTREAM.json`](UPSTREAM.json) | 上游基线版本锁（`0.15.48` @ `9e278fe`）与只读参考源定义 |
+| [`pstack-zh/`](pstack-zh/) | 忠于上游原版的中文精译版 `pstack`（当前版本 `0.15.51`） |
+| [`UPSTREAM.json`](UPSTREAM.json) | 上游基线版本锁（`0.15.51` @ `aa9d1df`）与只读参考源定义 |
 | [`GLOSSARY.md`](GLOSSARY.md) | 统一术语表、一词多义分译表与中文行文规范 |
 | [`docs/omp-platform-notes.md`](docs/omp-platform-notes.md) | `omp` 实测平台事实与适配避坑备忘 |
 | [`tools/`](tools/) | 上游同步脚本与引用/结构保真校验脚本 |
