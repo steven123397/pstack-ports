@@ -139,6 +139,7 @@ Claude Code 实际安装的是仓库根目录下 [`harness/pstack/`](https://git
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 配置 `pstack` 每个角色用什么模型和推理预算。自动探测可用模型并写入配置规则。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 一个长任务刚落地，想把踩过的坑和有效套路沉淀成对现有 `skill` 的具体修改。 |
 | [`/correct`](./skills/correct/SKILL.md) | 老是在同类低级错误上反复纠正代理。挖掘历史里的重复错误类型，按能生效的最高层级根治（先架构，再类型/lint/CI，再测试，文档放最后），并维护一张「规则与强制执行机制对照表」。 |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | 想裁掉面向代理的冗余 Markdown 散文。清点文档、规则和 `skill`，把可强制执行的陈述换成代码、类型、lint 或测试，删掉无效散文，并按盲测消融删去未达标的留存文本。 |
 | [`/teach`](./skills/teach/SKILL.md) | 不满足于看摘要，想真正搞懂一项改动或一个子系统。串联 `how` 和 `why`，一张图接一张图把逻辑讲透。 |
 | [`/tdd`](./skills/tdd/SKILL.md) | 修 bug 且本地有便宜好跑的测试路径。先写必挂的失败测试，再写修复代码。 |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | 跑了压测或测出了提速/退步数字。在汇报或据此做决策前，逐项核查瓶颈、调优配置、报错、重复采样和端到端相关性。 |
@@ -150,7 +151,7 @@ Claude Code 实际安装的是仓库根目录下 [`harness/pstack/`](https://git
 | [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | 项目的验证 `skill` 和 `Feature Map` 落后于最新代码时，并发读源码加跑一遍实测，最多开一个 PR 修正经实证的偏差。 |
 | [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | 普通测试测不到的并发竞争、重试、状态机、解析器或 unsafe 代码。挑合适的形式化工具验证关键不变量，并生成本地 `skill` 供后续改动复查。 |
 | [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | 被形式化验证覆盖的代码改过之后，同步更新模型、`harness` 或属性并重跑，明确指出失败到底是验证漂移还是代码真 bug。 |
-| [`/statechart`](./skills/statechart/SKILL.md) | 负责行为定义的产品或设计师想直观看到系统行为而不是读规约。校验 TLA+ 模型，把用户视角画成 Mermaid 状态图，标出违背规则的状态并给出最短触发路径。 |
+| [`/statechart`](./skills/statechart/SKILL.md) | 负责行为定义或证明审查的人需要直观看到全貌，而不是硬啃规约。校验 TLA+ 模型或编译 Lean 4 证明，画成 Mermaid 图，标出违背规则之处或未证缺口，并给出各自的最短路径。 |
 | [`/unslop`](./skills/unslop/SKILL.md) | 润色清理文字，删掉 AI 腔和废话套话。 |
 | [`/bro`](./skills/bro/SKILL.md) | 想把上一条回复用毫无术语的大白话重说一遍。 |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | 四层技术文档写作标准（Diátaxis + Google 开发者风格 + STE + 全球英语），用于文档、RFC、README、PR 描述和 commit message。 |
@@ -190,6 +191,7 @@ tdd:               /tdd 实现修复
 unslop:            把新改的文案过一遍 unslop，压紧一点。
 reflect:           /reflect 刚才这轮太耗时了，把踩的坑总结进 skill，下次别再重蹈覆辙。
 correct:           /correct
+no-prose:          /no-prose
 show-me-your-work: /show-me-your-work 记一份决策日志，我回来再审。
 automate-me:       /automate-me
 poteto-help:       /poteto-help 审这个分支我该用哪个 skill？

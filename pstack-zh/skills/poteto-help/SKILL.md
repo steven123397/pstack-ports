@@ -90,7 +90,7 @@ disable-model-invocation: true
 | 校准项目验证 `skill` 和 `Feature Map`，让它们重新跟上最新代码 | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
 | 对并发竞争、不变量或单测极难触达的属性做形式化验证 | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
 | 受验证代码改动后同步更新形式化验证，判断失败是验证漂移还是代码真 bug | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
-| 用 TLA+ 校验过的状态图向产品或设计师直观展示用户视角行为，标出违背规则的最短路径 | [`/statechart`](../statechart/SKILL.md) |
+| 把 TLA+ 模型或 Lean 4 证明画成 Mermaid 图，并给出每处规则违规或未证缺口的最短路径 | [`/statechart`](../statechart/SKILL.md) |
 | 汇报或依据性能实测数字行动前逐项核查真伪 | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | 处理体量庞大、跨切面极广或需要走开后回来验收的复杂任务 | [`/figure-it-out`](../figure-it-out/SKILL.md) |
 | 在长任务中持续记决策日志，事后做审计复盘 | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
@@ -98,6 +98,7 @@ disable-model-invocation: true
 | 把自己的日常干活习惯提炼成个人专属 mode `skill` | [`/automate-me`](../automate-me/SKILL.md) |
 | 把刚落地任务的经验教训沉淀成对现有 `skill` 的具体修改 | [`/reflect`](../reflect/SKILL.md) |
 | 根治代理在仓库里反复犯的同类错误 | [`/correct`](../correct/SKILL.md) |
+| 审计面向代理的散文，把可强制规则换成代码和检查，剩余文本按盲测消融删减 | [`/no-prose`](../no-prose/SKILL.md) |
 | 搭一个点按钮就能通过 webhook 唤醒 Grok Bot 的面板页面 | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
 | 摸清 `pstack` 怎么用、该挑哪个工具 | `/poteto-help` |
 
@@ -110,6 +111,7 @@ disable-model-invocation: true
 - `/interrogate` 审的是当前 `diff` 本身；`/blast-radius` 查的是 `diff` 之外可能被波及的地方，并实跑证明安全前提。
 - `/recall` 跨近期多次对话拼上下文；`/ketchup` 只覆盖当前对话自你上一条消息以来的变化；接手某一场具体对话或分支走 `Session pickup` playbook。
 - `/figure-it-out` 用来定制单次严谨长跑；`Autonomous run` playbook 负责把单个任务盯死完成条件一路跑完。
+- `/correct` 从反复出现的代理错误出发，把修复编码进结构；`/no-prose` 自上而下审计现有文档、规则和 `skill`，把通不过盲测消融的散文删干净。
 
 不在 `pstack` 本包里的项：
 
