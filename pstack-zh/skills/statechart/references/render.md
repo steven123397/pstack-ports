@@ -1,14 +1,16 @@
-# 渲染状态图
+# 渲染图表
 
-用 npm 包 `pele@1.9.0` 渲染要展示给用户的每一个 `.mmd` 文件，把生成的 SVG 交给用户。在仓库目录之外安装一次 Pele 即可。每个 SVG 写在对应 `.mmd` 文件同目录、同名。API 文档见 https://pele.run/api。调用 `render` 时传入选项 `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }`，因为 Pele 的默认上限装不下 500 个状态的大图。如果 Pele 抛出 `PeleError`，把 Mermaid 文本和报错一起展示给用户。
+在仓库目录之外安装一次 npm 包 `pele@1.9.0`。用 Pele 渲染你要展示的每一个 `.mmd` 文件，把每个 SVG 写在对应 `.mmd` 文件同目录、同名位置，并把每份 SVG 交给操作者。接口文档见 [Pele API](https://pele.run/api)。调用 `render` 时传入 `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }`，因为 Pele 的默认上限装不下 500 个状态的大图。如果 Pele 抛出 `PeleError`，把 Mermaid 文本和报错一起展示给操作者。
 
 ## 配色与暗色模式适配
 
-Pele 会忽略 Mermaid 的 `theme` 和 `themeVariables`，需要直接在 `.pele` 上设置 `--pele-*` CSS 变量，完整变量列表见 https://pele.run/theming。脚本会给每个状态打上所属分组的颜色类名（如 `class sN teal`），给违规状态打上 `class sN breaks` 或 `class sN mayBreak`，给最短 bug 路径上的每个状态打上 `class sN bugPath`，给 `PROPERTY` 反例里无限循环的每个状态打上 `class sN repeats`。Pele 会把这些类名直接挂在状态节点上，用 CSS 给这些类名上色即可。
+Pele 会忽略 Mermaid 的 `theme` 和 `themeVariables`，需要在 `.pele` 上设置 `--pele-*` CSS 变量，完整变量列表见 [Pele 主题参考](https://pele.run/theming)。
 
-`.mmd` 文件自带了 `breaks` 和 `mayBreak` 的 `classDef`，确保放进任何普通 Mermaid 查看器都能看清违规标记；分组颜色、`bugPath` 和 `repeats` 则没有 `classDef`。Pele 会把每条 `classDef` 颜色写成节点上的行内 `style` 属性，而行内 `style` 优先级高于普通 CSS 规则，因此下面给标记写的 CSS 规则必须加 `!important`，否则切到暗色主题后还会残留亮色标记底色。违规标记改填充色和文字色，`bugPath` 和 `repeats` 改边框。把标记规则排在分组颜色后面，让违规标记压过普通分组色。
+对于 TLA+ 的 `stateDiagram-v2` 状态图，每个状态带有所属分组的颜色类名（如 `class sN teal`）。违规状态带 `breaks` 或 `mayBreak`，最短 bug 路径带 `bugPath`，`PROPERTY` 反例里无限循环的状态带 `repeats`。`.mmd` 文件里只有 `breaks` 和 `mayBreak` 自带 `classDef` 行。
 
-下面是一套推荐配色（沿用旧版 `skill` 方案）。把它们放进每个 SVG 开头的 `<style>` 元素里，SVG 就能自动跟随查看器的亮色或暗色主题切换。
+对于 Lean 4 的 `flowchart TD` 图表，`lemmas.mmd` 和 `proof.mmd` 会为 `target`、`goalRoot`、`subRoot`、`termRoot`、`closed`、`sorry`、`error`、`open`、`axiom`、`native`、`restsOn`、`doubtPath`、`folded`、`stub` 和 `note` 输出 `classDef` 与 `class` 行。流程图节点会渲染成 `rect`、`polygon` 或 `circle`，因此下面的 CSS 规则同时匹配这三种元素。
+
+Pele 会把 `classDef` 颜色写成行内 `style` 属性，其优先级高于普通 CSS 规则。下面的标记规则加了 `!important`，以便暗色模式覆盖这些行内颜色，并排在分组颜色之后以压过普通分组色。把这段 `<style>` 块放在根 `<svg>` 元素的最前面，既保证 SVG 是合法 XML，也能自动跟随查看器的亮色或暗色主题。
 
 ```css
 .pele {
@@ -52,6 +54,79 @@ Pele 会忽略 Mermaid 的 `theme` 和 `themeVariables`，需要直接在 `.pele
   stroke-width: 2.5px !important;
   stroke-dasharray: 6 3;
 }
+.pele .target rect, .pele .target polygon, .pele .target circle {
+  fill: #e8f2ff !important;
+  stroke: #1680f3 !important;
+  stroke-width: 2.5px !important;
+}
+.pele .target text { fill: #0d4ea6 !important; }
+.pele .goalRoot rect, .pele .goalRoot polygon, .pele .goalRoot circle {
+  fill: #e8f2ff !important;
+  stroke: #1680f3 !important;
+  stroke-width: 2px !important;
+}
+.pele .goalRoot text { fill: #0d4ea6 !important; }
+.pele .subRoot rect, .pele .subRoot polygon, .pele .subRoot circle {
+  fill: #eef2ff !important;
+  stroke: #6366f1 !important;
+  stroke-width: 2px !important;
+}
+.pele .subRoot text { fill: #3730a3 !important; }
+.pele .termRoot rect, .pele .termRoot polygon, .pele .termRoot circle {
+  fill: #f0fdfa !important;
+  stroke: #0d9488 !important;
+  stroke-width: 2px !important;
+}
+.pele .termRoot text { fill: #115e59 !important; }
+.pele .closed rect, .pele .closed polygon, .pele .closed circle {
+  fill: #e9f7ef !important;
+  stroke: #229954 !important;
+  stroke-width: 1.5px !important;
+}
+.pele .closed text { fill: #145a32 !important; }
+.pele .folded rect, .pele .folded polygon, .pele .folded circle {
+  fill: #f3ecff !important;
+  stroke: #8b5cf6 !important;
+  stroke-width: 1.5px !important;
+}
+.pele .folded text { fill: #5b21b6 !important; }
+.pele .stub rect, .pele .stub polygon, .pele .stub circle {
+  fill: #f4f4f5 !important;
+  stroke: #71717a !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 5 3;
+}
+.pele .stub text { fill: #52525b !important; }
+.pele .note rect, .pele .note polygon, .pele .note circle {
+  fill: #fafafa !important;
+  stroke: #d4d4d8 !important;
+  stroke-width: 1px !important;
+}
+.pele .note text { fill: #52525b !important; }
+.pele .doubtPath rect, .pele .doubtPath polygon, .pele .doubtPath circle {
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .open rect, .pele .open polygon, .pele .open circle,
+.pele .axiom rect, .pele .axiom polygon, .pele .axiom circle,
+.pele .restsOn rect, .pele .restsOn polygon, .pele .restsOn circle {
+  fill: #fff3e6 !important;
+  stroke: #e8730c !important;
+  stroke-width: 2.5px !important;
+}
+.pele .open text, .pele .axiom text, .pele .restsOn text {
+  fill: #b85a06 !important;
+}
+.pele .sorry rect, .pele .sorry polygon, .pele .sorry circle,
+.pele .error rect, .pele .error polygon, .pele .error circle,
+.pele .native rect, .pele .native polygon, .pele .native circle {
+  fill: #ffecee !important;
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .sorry text, .pele .error text, .pele .native text {
+  fill: #cd2834 !important;
+}
 @media (prefers-color-scheme: dark) {
   .pele {
     --pele-bg: #1f1f1f;
@@ -88,6 +163,67 @@ Pele 会忽略 Mermaid 的 `theme` 和 `themeVariables`，需要直接在 `.pele
   }
   .pele .repeats rect {
     stroke: #9a3fcf !important;
+  }
+  .pele .target rect, .pele .target polygon, .pele .target circle {
+    fill: #172d47 !important;
+    stroke: #4c9aff !important;
+  }
+  .pele .target text { fill: #9cc9ff !important; }
+  .pele .goalRoot rect, .pele .goalRoot polygon, .pele .goalRoot circle {
+    fill: #172d47 !important;
+    stroke: #4c9aff !important;
+  }
+  .pele .goalRoot text { fill: #9cc9ff !important; }
+  .pele .subRoot rect, .pele .subRoot polygon, .pele .subRoot circle {
+    fill: #1e1b4b !important;
+    stroke: #818cf8 !important;
+  }
+  .pele .subRoot text { fill: #c7d2fe !important; }
+  .pele .termRoot rect, .pele .termRoot polygon, .pele .termRoot circle {
+    fill: #134e4a !important;
+    stroke: #2dd4bf !important;
+  }
+  .pele .termRoot text { fill: #99f6e4 !important; }
+  .pele .closed rect, .pele .closed polygon, .pele .closed circle {
+    fill: #153323 !important;
+    stroke: #34d399 !important;
+  }
+  .pele .closed text { fill: #86efac !important; }
+  .pele .folded rect, .pele .folded polygon, .pele .folded circle {
+    fill: #2c1f4a !important;
+    stroke: #a78bfa !important;
+  }
+  .pele .folded text { fill: #ddd6fe !important; }
+  .pele .stub rect, .pele .stub polygon, .pele .stub circle {
+    fill: #27272a !important;
+    stroke: #a1a1aa !important;
+  }
+  .pele .stub text { fill: #d4d4d8 !important; }
+  .pele .note rect, .pele .note polygon, .pele .note circle {
+    fill: #262626 !important;
+    stroke: #52525b !important;
+  }
+  .pele .note text { fill: #d4d4d8 !important; }
+  .pele .doubtPath rect, .pele .doubtPath polygon, .pele .doubtPath circle {
+    stroke: #cf2b35 !important;
+  }
+  .pele .open rect, .pele .open polygon, .pele .open circle,
+  .pele .axiom rect, .pele .axiom polygon, .pele .axiom circle,
+  .pele .restsOn rect, .pele .restsOn polygon, .pele .restsOn circle {
+    fill: #2e2619 !important;
+    stroke: #d0700f !important;
+  }
+  .pele .open text, .pele .axiom text, .pele .restsOn text {
+    fill: #ffa257 !important;
+  }
+  .pele .sorry rect, .pele .sorry polygon, .pele .sorry circle,
+  .pele .error rect, .pele .error polygon, .pele .error circle,
+  .pele .native rect, .pele .native polygon, .pele .native circle {
+    fill: #2e2021 !important;
+    stroke: #cf2b35 !important;
+  }
+  .pele .sorry text, .pele .error text, .pele .native text {
+    fill: #ff6463 !important;
   }
 }
 ```
