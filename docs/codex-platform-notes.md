@@ -43,9 +43,31 @@ codex plugin add psprobe@pslocal --json
 
 建议分支根目录放市场清单，插件放在 `plugins/pstack/`，避免把本地 Git 元数据带进缓存。另一种可行方向是从干净的导出目录安装。尚未移动基线文件。CLI 帮助提供 `marketplace add owner/repo --ref codex`，仍需在分支发布后实测远程安装和升级。
 
+## 技能与子代理实测
+
+同一 CLI 版本。每组实验使用独立 CODEX_HOME，模型提供方指向本机回环地址。CLI 未登录，用固定的 Responses 流式事件驱动真实的 CLI 和 app-server，检查发出的请求、工具清单和安装缓存。未调用线上模型。可验证平台交给模型的内容，无法据此判断模型是否主动遵守工作流。
+
+### 技能
+
+1. 复制 codex 工作树的 skills 到临时市场，加入兼容清单 .codex-plugin/plugin.json。对带有 disable-model-invocation 的 59 个技能分别生成 agents/openai.yaml，配置 policy.allow_implicit_invocation 为 false。setup-pstack 保持默认。打包时取干净的受版本控制文件，避免夹带 statechart 下本地安装的 node_modules，长路径在 Windows 复制时可能失败。
+2. 安装后调用 app-server 的 skills/list 强制刷新。60 个技能全部启用，零加载错误。首轮技能目录只列出 pstack:setup-pstack。通过 turn/start 传入列表返回的 pstack:poteto-mode 名称与路径，模型请求中出现正文的「铁律」段落。缓存中找到同级 worker.md 和相邻的 24 个原则入口。
+3. 用两个最小技能对照。普通请求只列出允许隐式调用的技能。codex exec 传入字面量 `$psprobe:example` 注入了隐藏技能正文，`$example` 未注入。文档示例优先使用带插件名的全称，PowerShell 中用单引号避免变量展开。
+
+### 代理
+
+| 测试位置或条件 | 实际发送给模型的 spawn_agent 角色列表 |
+| --- | --- |
+| CODEX_HOME/agents/zuser.toml | 包含 zuser |
+| 项目 .codex/agents/zproject.toml | 受信任时包含，显式不信任时不包含 |
+| 插件 agents/zplug.toml、插件 .codex/agents/zinner.toml | 均未出现。兼容清单额外写入 agents 指向 ./agents/ 也未生效 |
+
+用模拟响应请求启动 zuser，指定独立上下文，不传模型和推理档位。CLI 返回子代理 ID，子请求含专属 developer_instructions 和允许隐式调用的插件技能。父子请求均为测试配置的 gpt-5.4 和 high。这里的模型名仅用于测试请求字段。
+
+建议随插件提供两个 TOML 模板，由 setup-pstack 检测并引导注册，处理已有同名配置与升级。暂不假设插件安装自动注册角色。测试只覆盖[官方插件构建指南](https://developers.openai.com/codex/plugins/build/)中的兼容清单，未验证新版根清单、Desktop UI 或远程安装。
+
 ## 适配与验收清单
 
-保留原文、示例、触发规则、验证与停止条件。暂缓按任务分配模型、预算映射及跨厂商调度。只定义 poteto-agent 和 comment-sicko，默认省略模型和推理档位。检查宿主是否有全局覆盖。以下项目均需运行验证。
+保留原文、示例、触发规则、验证与停止条件。暂缓按任务分配模型、预算映射及跨厂商调度。只定义 poteto-agent 和 comment-sicko，默认省略模型和推理档位。检查宿主是否有全局覆盖。以下为完整版本的验收范围。
 
 | 范围 | 验收重点 |
 | --- | --- |
