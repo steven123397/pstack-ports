@@ -3,3 +3,4 @@ node_modules/
 .upstream/
 __pycache__/
 *.pyc
+/pstack-codex/
