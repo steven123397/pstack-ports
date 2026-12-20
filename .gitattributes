@@ -1,0 +1,6 @@
+# Keep scripts executable from WSL on Windows checkouts.
+*.sh   text eol=lf
+*.bash text eol=lf
+*.mjs  text eol=lf
+*.ts   text eol=lf
+skills/*/scripts/** text eol=lf
