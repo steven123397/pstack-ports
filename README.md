@@ -23,7 +23,7 @@
 
 ## 后续计划
 
-- **Codex 中文移植。** 使用独立历史的 `codex` 分支，本地在 `pstack-codex/` 工作树维护。当前处于基线准备阶段，安装实验及待验证事项见 [Codex 平台笔记](docs/codex-platform-notes.md)。
+- **Codex 中文移植。** 使用独立历史的 `codex` 分支，本地在 `pstack-codex/` 工作树维护。安装说明见 [Codex 分支](https://github.com/steven123397/pstack-ports/tree/codex)，验证进度见 [Codex 平台笔记](https://github.com/steven123397/pstack-ports/blob/codex/docs/codex-platform-notes.md)。
 
 - **持续跟进上游。** 本仓库会持续追踪上游 `pstack` 的演进并同步更新中文精译。
 - **`omp`（oh my pi）迁移示例。** 后续会以 `pstack-zh/` 为底座，在本仓库中补充一份面向 `omp` 的中文迁移适配示例（`pstack-omp/`）。
