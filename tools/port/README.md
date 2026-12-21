@@ -1,0 +1,19 @@
+# Codex 移植检查
+
+在独立的 `codex` 工作树根目录运行。使用 Git 和 Python 3.11 标准库，不需要安装插件或访问网络。
+
+```sh
+python -X utf8 tools/port/check.py
+python -X utf8 tools/port/check.py --all
+python -X utf8 tools/port/check.py --inventory
+python -m unittest discover -s tools/port -v
+```
+
+默认显示清单统计和新增问题。缺文件、断链或新增平台依赖时退出码为 1。缺文件的行号 1 表示目标文件入口，引用方另报真实行号。`--all` 还会列出原文已有的命中，按“源文件、规则、内容”匹配并计数，移动行号不重复报错。原有命中仍需在对应阶段逐条复核。
+
+`--inventory` 直接输出逐文件 JSON，含分组、状态、源路径、目标路径、原因。基线取自完整历史的 `7575eff`，固定校验树 ID。同一仓库存在中文源提交时额外核对中文树。当前内容取自磁盘，包括未跟踪且未忽略的文件，排除根目录维护工具 `tools/`。文本比较忽略 CRLF 差异，脚本实际换行另用 `git ls-files --eol` 检查。
+
+- `keep` 和 `rewrite` 表示原样和改写。迁移时在 check.py 的 MOVES 登记目标和原因，得到 `move+keep` 或 `move+rewrite`。明确不支持的目标设为 None 并填写原因。未登记的丢失项为 `missing`。
+- 新文件默认 `added`。生成文件在 GENERATED 登记来源。维护工具不进入插件包。
+- `guide` 和 `runtime` 按文件位置区分，前者包含上游历史说明，后者优先排查。静态规则仅提示候选，不能证明指令实际执行。检查普通 Markdown 相对链接、技能 URI 和常见脚本路径，不检查远端 URL、页内锚点、动态拼接路径或脚本运行结果。
+- 两份维护文档 `docs/codex-adaptation-plan.md` 与 `docs/codex-platform-notes.md` 会讨论旧平台指令，只检查引用，不将文中出现的旧指令作为新增依赖。

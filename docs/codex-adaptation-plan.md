@@ -1,6 +1,6 @@
 # pstack-codex 完整适配计划
 
-基线为 Cursor pstack 0.15.51，中文源为 `8981a0b:pstack-zh`，Codex 初始树为 `7575eff`。当前 `41c1bf3` 只补了脚本换行规则。本文供维护者排期、实施和验收，插件运行时不加载。安装实验与工作树操作见[平台笔记](codex-platform-notes.md)。
+基线为 Cursor pstack 0.15.51，中文源为 `8981a0b:pstack-zh`，Codex 初始树为 `7575eff`。准备阶段的 `41c1bf3` 只补了脚本换行规则。本文供维护者排期、实施和验收，插件运行时不加载。安装实验与工作树操作见[平台笔记](codex-platform-notes.md)。
 
 ## 已定方向
 
@@ -24,6 +24,8 @@
 先做 P0–P3，交付可安装、可单人使用的本地版本。P4 和 P5 可分别推进，P6 依赖两者，P7 可在 P3 后开展。P8 汇总验收。阶段编号表示计划，已有实验不等于阶段完成。
 
 ### P0 · 固定基线，建立移植检查
+
+已完成。见[检查工具与运行方法](../tools/port/README.md)。
 
 - 对照中文树和独立分支建立逐文件清单。标记原样保留、原位改写、移动、生成、未支持及原因。分别跟踪 60 个技能（含 24 条原则）、22 个 playbook、两个角色、Benny、脚本和指南。
 - 扫描 Cursor 工具名、路径、模型名、规则、链接和脚本入口。区分历史说明与仍会执行的指令。把检查放在维护工具中，默认只报告差异。
@@ -65,7 +67,7 @@
 
 ### P6 · PR、监控与长期运行
 
-- 原位改写 opening-a-pr、babysit、shipping、autopilot-full、autopilot-stack。复用已有 `scripts/watch-pr/` 的采集与判定，按仓库实际可用的托管工具处理 CI、评审、冲突和新 head。核对 PR 创建状态，保留用户明确要求。
+- 原位改写 opening-a-pr、babysit、shipping、autopilot-full、autopilot-stack。复用已有 [watch-pr 脚本](../skills/poteto-mode/scripts/watch-pr/) 的采集与判定，按仓库实际可用的托管工具处理 CI、评审、冲突和新 head。核对 PR 创建状态，保留用户明确要求。
 - 将 `/loop` 按用途拆开。当前轮能结束的检查在当前轮执行，跨轮巡检使用可恢复的调度和持久记录；无可用唤醒机制时交接并说明。每次恢复核对最新 head、CI、授权和停止条件，防止重复评论、重复推送和任务结束后继续运行。
 - Shipping 每个 PR 由非作者独立对照 parent 与 head 实跑。Full 保留每 PR 主理代理、台账、故障接替和原有放行条件。Stack 在验证通过、CI 全绿时交接，任何恢复路径都不得自行合入。保留原文的 patch-id 判定例外。
 - **验收**：先用模拟事件覆盖失败、重试、改 head、超时、恢复及停止，再用获准的测试 PR 验证真实状态。确认 Stack 不合入、Full 未获放行不合入、旧验证不误用于新改动。参考 [B]、[C]。
