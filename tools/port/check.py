@@ -16,7 +16,20 @@ SOURCE = "8981a0b5638d2122e0bfa1d5e5e9d63b08d15130:pstack-zh"
 
 # One entry per exception. Identity mappings are implicit, including fixture files.
 # source -> (destination, reason); None marks an explicitly unsupported file.
-MOVES = {}
+MOVES = {".cursor-plugin/plugin.json": ("plugins/pstack/.codex-plugin/plugin.json", "Codex manifest")}
+PACKAGED = ("skills/", "assets/", "agents/", "automations/", "docs/guide/", "docs/harness/")
+PACKAGE = "plugins/pstack/"
+
+
+def destination(src):
+    if src in MOVES:
+        return MOVES[src]
+    if src.startswith(PACKAGED) or src in {"README.md", "plugin.json"}:
+        return PACKAGE + src, "plugin package"
+    return src, ""
+
+
+
 GENERATED = {".gitattributes": "standalone script LF rules"}
 MAINTENANCE = {"docs/codex-adaptation-plan.md", "docs/codex-platform-notes.md"}
 PATTERNS = {
@@ -62,6 +75,7 @@ def baseline():
 
 
 def group(path):
+    path = path.removeprefix(PACKAGE)
     if path.startswith("automations/benny/"):
         return "benny"
     if path.startswith("agents/"):
@@ -121,7 +135,7 @@ def audit(old, current):
     inventory, issues = [], []
     targets = {}
     for src, data in old.items():
-        dest, reason = MOVES.get(src, (src, ""))
+        dest, reason = destination(src)
         if dest is None:
             state = "unsupported"
         elif dest not in current:
@@ -138,8 +152,11 @@ def audit(old, current):
             targets[dest] = src
         inventory.append((group(src), state, src, dest, reason))
     for dest in sorted(current.keys() - targets.keys()):
-        state = "generated" if dest in GENERATED else "added"
-        inventory.append((group(dest), state, None, dest, GENERATED.get(dest, "")))
+        if dest.startswith(PACKAGE + "skills/") and dest.endswith("/agents/openai.yaml"):
+            reason = "tools/port/policies.py"
+        else:
+            reason = GENERATED.get(dest, "")
+        inventory.append((group(dest), "generated" if reason else "added", None, dest, reason))
 
     known = Counter((path, key, text) for path, _, _, key, text in findings(old))
     inherited = []

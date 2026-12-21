@@ -67,7 +67,7 @@
 
 ### P6 · PR、监控与长期运行
 
-- 原位改写 opening-a-pr、babysit、shipping、autopilot-full、autopilot-stack。复用已有 [watch-pr 脚本](../skills/poteto-mode/scripts/watch-pr/) 的采集与判定，按仓库实际可用的托管工具处理 CI、评审、冲突和新 head。核对 PR 创建状态，保留用户明确要求。
+- 原位改写 opening-a-pr、babysit、shipping、autopilot-full、autopilot-stack。复用已有 [watch-pr 脚本](../plugins/pstack/skills/poteto-mode/scripts/watch-pr/) 的采集与判定，按仓库实际可用的托管工具处理 CI、评审、冲突和新 head。核对 PR 创建状态，保留用户明确要求。
 - 将 `/loop` 按用途拆开。当前轮能结束的检查在当前轮执行，跨轮巡检使用可恢复的调度和持久记录；无可用唤醒机制时交接并说明。每次恢复核对最新 head、CI、授权和停止条件，防止重复评论、重复推送和任务结束后继续运行。
 - Shipping 每个 PR 由非作者独立对照 parent 与 head 实跑。Full 保留每 PR 主理代理、台账、故障接替和原有放行条件。Stack 在验证通过、CI 全绿时交接，任何恢复路径都不得自行合入。保留原文的 patch-id 判定例外。
 - **验收**：先用模拟事件覆盖失败、重试、改 head、超时、恢复及停止，再用获准的测试 PR 验证真实状态。确认 Stack 不合入、Full 未获放行不合入、旧验证不误用于新改动。参考 [B]、[C]。

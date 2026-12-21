@@ -17,3 +17,9 @@ python -m unittest discover -s tools/port -v
 - 新文件默认 `added`。生成文件在 GENERATED 登记来源。维护工具不进入插件包。
 - `guide` 和 `runtime` 按文件位置区分，前者包含上游历史说明，后者优先排查。静态规则仅提示候选，不能证明指令实际执行。检查普通 Markdown 相对链接、技能 URI 和常见脚本路径，不检查远端 URL、页内锚点、动态拼接路径或脚本运行结果。
 - 两份维护文档 `docs/codex-adaptation-plan.md` 与 `docs/codex-platform-notes.md` 会讨论旧平台指令，只检查引用，不将文中出现的旧指令作为新增依赖。
+
+## P1 插件检查
+
+从分支根目录执行 `python -X utf8 tools/port/policies.py --check` 检查显式调用策略。省略 `--check` 可补齐缺失文件、清理内容完全匹配生成模板的失效文件。遇到手工配置会保留原文件并报错。两个插件清单的名称、版本与许可证应同时更新。
+
+在独立 CODEX_HOME 中按根 README 安装，检查安装目录包含 worker.md、24 条原则和 59 份策略，无 Git 元数据、依赖目录或日志。安装后启动新会话，检查普通请求只发现 setup-pstack，显式调用可读取其他技能。卸载后确认对应版本缓存消失。

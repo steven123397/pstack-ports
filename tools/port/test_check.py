@@ -7,6 +7,10 @@ import check
 
 class AuditTests(unittest.TestCase):
     def setUp(self):
+        # These fixtures describe source-layout regressions before packaging.
+        mapper = patch.object(check, "destination", side_effect=lambda p: check.MOVES.get(p, (p, "")))
+        mapper.start()
+        self.addCleanup(mapper.stop)
         self.source = {
             "skills/a/SKILL.md": b"# A\n[other](../b/SKILL.md)\n",
             "skills/b/SKILL.md": b"# B\n",

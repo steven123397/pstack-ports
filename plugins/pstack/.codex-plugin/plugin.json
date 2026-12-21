@@ -1,0 +1,23 @@
+{
+  "name": "pstack",
+  "version": "0.15.51",
+  "description": "pstack 中文 Codex 移植预览，包含工程工作流、验证方法与 24 条原则。",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/steven123397/pstack-ports/tree/codex",
+  "repository": "https://github.com/steven123397/pstack-ports",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "workflow",
+    "principles",
+    "review"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "pstack 中文版",
+    "shortDescription": "工程流程与验证技能 · Codex 移植预览",
+    "logo": "./assets/logo.png"
+  }
+}

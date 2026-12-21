@@ -3,4 +3,5 @@
 *.bash text eol=lf
 *.mjs  text eol=lf
 *.ts   text eol=lf
-skills/*/scripts/** text eol=lf
+plugins/pstack/skills/*/scripts/** text eol=lf
+plugins/pstack/skills/*/agents/openai.yaml text eol=lf
