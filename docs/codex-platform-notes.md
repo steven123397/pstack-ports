@@ -65,7 +65,9 @@ codex plugin add psprobe@pslocal --json
 
 建议随插件提供两个 TOML 模板，由 setup-pstack 检测并引导注册，处理已有同名配置与升级。暂不假设插件安装自动注册角色。测试只覆盖[官方插件构建指南](https://developers.openai.com/codex/plugins/build/)中的兼容清单，未验证新版根清单、Desktop UI 或远程安装。
 
-## 适配与验收清单
+## 基线阶段的适配与验收清单
+
+下表保留首次实验时的设想。后续决策和验收以 [Codex 完整适配计划](codex-adaptation-plan.md) 为准。
 
 保留原文、示例、触发规则、验证与停止条件。暂缓按任务分配模型、预算映射及跨厂商调度。只定义 poteto-agent 和 comment-sicko，默认省略模型和推理档位。检查宿主是否有全局覆盖。以下为完整版本的验收范围。
 
