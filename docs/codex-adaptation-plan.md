@@ -33,6 +33,8 @@
 
 ### P1 · 打包、发现与更新
 
+插件已在独立分支发布。CLI 与 App Server 已验证本地和远程安装、技能发现与显式注入，桌面 GUI 尚未单独验收。见[平台笔记](codex-platform-notes.md#p1-正式包验收)。
+
 - 在 `codex` 分支根放 `.agents/plugins/marketplace.json`，插件放 `plugins/pstack/`，使用 `.codex-plugin/plugin.json`。同步调整 Git 属性、脚本路径、资源和安装示例。排除 Git 元数据、本地依赖和运行记录。
 - 生成 59 份 `agents/openai.yaml`，设置 `policy.allow_implicit_invocation: false`。保留 `setup-pstack` 例外。只更新生成器拥有的配置，提供只检查模式。
 - **验收**：独立 CODEX_HOME 和 App 分别验证安装、普通对话、显式 `$pstack:poteto-mode`、内部相对路径、更新和卸载。确认缓存无 `.git`，Windows 路径及脚本 LF 正常。分支发布后再验远程安装。参考 [A]、[C]。

@@ -11,6 +11,10 @@ codex plugin add pstack@pstack-ports
 
 当前只完成打包及发现机制。角色注册、模型配置、工作流中的 Cursor 专属命令仍待适配。请先跳过原版的自动配置步骤。
 
+## 更新与卸载
+
+从 GitHub 安装时，运行 `codex plugin marketplace upgrade pstack-ports` 刷新市场，再运行 `codex plugin add pstack@pstack-ports` 并新建会话。卸载插件用 `codex plugin remove pstack@pstack-ports`，移除市场用 `codex plugin marketplace remove pstack-ports`。
+
 ## 上游作者介绍
 
 我是 [poteto](https://x.com/poteto)。我不是什么总裁或 CEO，但在 Meta、Netflix 和 Cursor 都跟几百万行级别的代码打过交道。我也在 React 核心团队，参与开发和维护 React Compiler。

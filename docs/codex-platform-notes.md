@@ -1,4 +1,13 @@
-# Codex 中文移植准备
+# Codex 中文移植记录
+
+## P1 正式包验收
+
+Windows，codex-cli 0.178.0，独立 CODEX_HOME。以下记录针对 codex 分支的 P1 插件。后面的基线章节记录移植前的实验。
+
+- GitHub 市场以 `--ref codex` 安装，首个验收快照为 `b42dd28`。市场名 `pstack-ports`，插件名 `pstack`。插件内保留便携清单和兼容清单，安装范围仅限 `plugins/pstack/`。技能引用的指南、脚本、worker.md、24 条原则和许可证随包。Benny 保留在原相对位置，未启用自动化。
+- 本地缓存 701 个文件与源目录逐字节一致，无 Git 元数据、node_modules 或日志。远程安装同为 701 个文件。脚本目录没有 CRLF 或混合换行。本地移除插件后版本缓存消失，市场可移除。临时目录下 CLI 的 PATH 别名警告未影响测试。
+- 本地与远程实测 App Server 的 skills/list 均返回 60 个启用技能，零加载错误。用回环模拟提供方检查本地 CLI 请求和远程安装后的 App Server turn/start。普通输入仅发现 pstack:setup-pstack，显式选择 pstack:poteto-mode 才注入正文。未调用线上模型，未在日常桌面配置中安装插件。
+- 尚待 GUI 验收市场选择、技能选择器和更新后刷新。角色注册与工作流执行分别在 P2、P3 验证。
 
 ## 基线和工作树
 
