@@ -1,5 +1,7 @@
 # pstack
 
+> Codex 中文移植维护文档 · [完整适配计划](docs/codex-adaptation-plan.md) · [平台笔记](docs/codex-platform-notes.md)
+
 我是 [poteto](https://x.com/poteto)。我不是什么总裁或 CEO，但在 Meta、Netflix 和 Cursor 都跟几百万行级别的代码打过交道。我也在 React 核心团队，参与开发和维护 React Compiler。
 
 现在越来越多人觉得 AI 写的 `slop` 代码太多了。我完全同意。我不想像带着二十个流水线水货写手那样出货。没有质量的吞吐量不是我要追求的目标。想走得快，得先扎得深。
