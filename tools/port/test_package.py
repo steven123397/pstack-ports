@@ -1,5 +1,6 @@
 """Offline checks for the marketplace, policy ownership and package layout."""
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,12 +21,25 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(entry["name"], manifest["name"])
         for key in ("name", "version", "license"):
             self.assertEqual(manifest[key], compat[key])
+        self.assertEqual(manifest["extensions"]["com.openai"]["interface"], compat["interface"])
         self.assertEqual(package / compat["skills"], policies.SKILLS)
         self.assertTrue((package / compat["interface"]["logo"]).is_file())
         self.assertEqual(len(list(policies.SKILLS.glob("*/SKILL.md"))), 60)
         self.assertEqual(len(list(policies.SKILLS.glob("*/agents/openai.yaml"))), 59)
         self.assertFalse((policies.SKILLS / "setup-pstack/agents/openai.yaml").exists())
         self.assertEqual(policies.sync(policies.SKILLS, check=True), [])
+
+    def test_shipping_files(self):
+        package = policies.SKILLS.parent
+        paths = subprocess.check_output(["git", "ls-files", "-z", "--", "."], cwd=package)
+        files = [Path(name.decode("utf-8")) for name in paths.split(b"\0") if name]
+        self.assertIn(Path("plugin.json"), files)
+        for path in files:
+            self.assertFalse({".git", "node_modules", "__pycache__"}.intersection(path.parts), path)
+            self.assertNotEqual(path.suffix, ".log", path)
+            if "scripts" in path.parts or path.suffix in {".sh", ".bash", ".ts", ".mjs"}:
+                if b"\r\n" in (package / path).read_bytes():
+                    self.fail(f"Expected LF in {path}")
 
     def test_policy_ownership(self):
         with tempfile.TemporaryDirectory() as folder:
