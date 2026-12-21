@@ -5,7 +5,7 @@ description: "为项目生成一个本地验证 skill，让代理能像真实用
 
 # Create a verification skill
 
-每一个严肃项目都需要一套脚本化手段去实操运行真实应用并证明行为正确：启动它、像用户一样走完核心功能，并留下实证。本 `skill` 会为当前仓库量身生成这样一个项目级 `skill`（`.cursor/skills/verify-<app>/`）。你写出来的东西是给下一个代理读的，不是给人读的：它会在任务中途被一个从未见过这个应用的冷启动代理直接拿起来用。
+每一个严肃项目都需要一套脚本化手段去实操运行真实应用并证明行为正确：启动它、像用户一样走完核心功能，并留下实证。本 `skill` 会为当前仓库量身生成这样一个项目级 `skill`（`.agents/skills/verify-<app>/`）。你写出来的东西是给下一个代理读的，不是给人读的：它会在任务中途被一个从未见过这个应用的冷启动代理直接拿起来用。
 
 ## 1. 盘问代码库，别先盘问用户
 
@@ -21,7 +21,7 @@ description: "为项目生成一个本地验证 skill，让代理能像真实用
 
 ## 2. 生成验证 `skill`
 
-写入 `.cursor/skills/verify-<app>/SKILL.md`，必须带 YAML frontmatter（包含 `name: verify-<app>`，以及写清应用名、交互界面和触发时机的 `description`，没有 frontmatter 就根本不会注册生效），并包含以下六个章节，每节全部落自第 1 步实测摸底（不留任何占位符）：
+写入 `.agents/skills/verify-<app>/SKILL.md`，必须带 YAML frontmatter（包含 `name: verify-<app>`，以及写清应用名、交互界面和触发时机的 `description`，没有 frontmatter 就根本不会注册生效），并包含以下六个章节，每节全部落自第 1 步实测摸底（不留任何占位符）：
 
 - **Launch：** 用于验证的确切启动命令，以及如何判定真正就绪（某条日志行或提示符）。启动流程必须能从空数据目录一路走到可用状态，涵盖所有数据库迁移和种子数据。所谓就绪是指真正可用，不只是进程端口能连上；数据库健康检查通过时，初始化脚本可能还在跑。同时写清停机步骤。对于短生命周期的 CLI 或 TUI，不存在常驻服务，Launch 指的是先编好二进制（或装好依赖），再为每次实操开启独立的 PTY 或 tmux 会话。
 - **Doctor：** 一条只读健康检查，用来回答「眼前这个实例值不值得驱动？」包括进程存活、版本或构建正确、端口确实归本次启动所有、鉴权有效。只要代理觉得任何地方不对劲，第一步先跑它。
@@ -32,7 +32,7 @@ description: "为项目生成一个本地验证 skill，让代理能像真实用
 
 ## 3. 初始化 Feature Map
 
-创建 `.cursor/skills/verify-<app>/features/README.md`，再为你识别出的每个面向用户的功能建一个独立文件（先从路由、命令、菜单或文档里挑出前 3 到 5 个核心功能起步）。格式照 [`references/feature-map-example/`](references/feature-map-example/) 走，一份 README 索引加每个功能一份文件。每份文件从用户视角回答四件事：这个功能是什么、用户怎么走到它、如何用 `harness` 驱动它，以及什么可观察终态能证明它真的工作。固定使用四个 H2 标题：`Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>` 和 `Gotchas`。如果种子数据缺了某条流程需要的前置条件，流程直接报失败，并把原因记进该功能的 `Gotchas`，绝不要削弱流程去硬凑通过。这份 Feature Map 是仓库长期维护的验证权威源；如果地图里列了好几个入口，只测了最省事的那一个就算验证不完整。
+创建 `.agents/skills/verify-<app>/features/README.md`，再为你识别出的每个面向用户的功能建一个独立文件（先从路由、命令、菜单或文档里挑出前 3 到 5 个核心功能起步）。格式照 [`references/feature-map-example/`](references/feature-map-example/) 走，一份 README 索引加每个功能一份文件。每份文件从用户视角回答四件事：这个功能是什么、用户怎么走到它、如何用 `harness` 驱动它，以及什么可观察终态能证明它真的工作。固定使用四个 H2 标题：`Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>` 和 `Gotchas`。如果种子数据缺了某条流程需要的前置条件，流程直接报失败，并把原因记进该功能的 `Gotchas`，绝不要削弱流程去硬凑通过。这份 Feature Map 是仓库长期维护的验证权威源；如果地图里列了好几个入口，只测了最省事的那一个就算验证不完整。
 
 ## 4. 交付前先亲自跑通一遍
 

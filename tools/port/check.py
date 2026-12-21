@@ -17,6 +17,8 @@ SOURCE = "8981a0b5638d2122e0bfa1d5e5e9d63b08d15130:pstack-zh"
 # One entry per exception. Identity mappings are implicit, including fixture files.
 # source -> (destination, reason); None marks an explicitly unsupported file.
 MOVES = {".cursor-plugin/plugin.json": ("plugins/pstack/.codex-plugin/plugin.json", "Codex manifest")}
+for role in ("poteto-agent", "comment-sicko"):
+    MOVES[f"agents/{role}.md"] = (f"plugins/pstack/agents/{role}.toml", "native agent template")
 PACKAGED = ("skills/", "assets/", "agents/", "automations/", "docs/guide/", "docs/harness/")
 PACKAGE = "plugins/pstack/"
 

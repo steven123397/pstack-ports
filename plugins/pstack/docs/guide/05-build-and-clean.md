@@ -74,7 +74,7 @@
 /no-comments 检查这份 diff
 ```
 
-[`/no-comments`](../../skills/no-comments/SKILL.md) 会派 [Comment Sicko](../../agents/comment-sicko.md) 上场。它是个只读注释审查员，手里的白名单极短：版权许可头、公共 API 文档注释、解释代码表达不出的约束链接，以及被外部依赖强迫产生且你改不了的怪异行为。白名单之外的一律砍掉。自家代码里的反直觉怪癖不在豁免之列，Comment Sicko 会把那条注释打成重构标记，由 `/no-comments` 从根因修掉。如果注释里写着「千万别删」这类约束，这个 `skill` 会提议把约束改写成类型、测试或 lint 规则。不管走哪条路，注释本身都得删。
+[`/no-comments`](../../skills/no-comments/SKILL.md) 会派 [Comment Sicko](../../agents/comment-sicko.toml) 上场。它是个只改注释的审查员，手里的白名单极短：版权许可头、公共 API 文档注释、解释代码表达不出的约束链接，以及被外部依赖强迫产生且你改不了的怪异行为。白名单之外的一律砍掉。自家代码里的反直觉怪癖不在豁免之列，Comment Sicko 会把那条注释打成重构标记，由 `/no-comments` 从根因修掉。如果注释里写着「千万别删」这类约束，这个 `skill` 会提议把约束改写成类型、测试或 lint 规则。不管走哪条路，注释本身都得删。
 
 这三个清理工具的分工记清楚：`/deslop` 清代码里的 `slop`，`/unslop` 清文案里的 `slop`，`/no-comments` 把注释交给没写过这段代码的人来砍。
 

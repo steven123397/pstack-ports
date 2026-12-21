@@ -21,7 +21,7 @@ description: "定期巡检并保持项目的本地验证 skill 与 Feature Map �
 
 ## 巡检流程
 
-0. **定位目标。** 找到要维护的验证 `skill`，即正文带 Launch / Drive 章节和 Feature Map 的项目级本地 `skill`（通常位于 `.cursor/skills/verify-*/`）。命中多个候选时询问要维护哪一个；一个都没有时直接停下，指引去跑 `/create-verification-skill`，绝不凭空编一个目标。
+0. **定位目标。** 找到要维护的验证 `skill`，即正文带 Launch / Drive 章节和 Feature Map 的项目级本地 `skill`（通常位于 `.agents/skills/verify-*/`）。命中多个候选时询问要维护哪一个；一个都没有时直接停下，指引去跑 `/create-verification-skill`，绝不凭空编一个目标。
 
 1. **索引整洁度检查。** 通读 Feature Map 的 README 并列出同级目录的所有文件，修掉漏登记、多余、重复或失效的条目。轻量处理，不要自动生成清单脚本。
 

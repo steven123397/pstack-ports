@@ -1,5 +1,14 @@
 # Codex 中文移植记录
 
+## P2 角色注册与配置
+
+Windows，codex-cli 0.178.0，Python 3.11，隔离 CODEX_HOME。按[官方角色配置](https://learn.chatgpt.com/docs/agent-configuration/subagents)和[插件清单](https://developers.openai.com/codex/plugins/build/)核对。以下是这一版 CLI 的观察。
+
+- 在带根清单和兼容清单的本地插件中放入测试角色。普通请求发现了 setup-pstack 和用户目录中的对照角色，没有发现插件的 agents 或 .codex/agents 下的测试角色。采用显式注册，保留 [实现角色](../plugins/pstack/agents/poteto-agent.toml)和[注释角色](../plugins/pstack/agents/comment-sicko.toml) 作为职责来源。
+- 从已安装的插件缓存运行 [管理脚本](../plugins/pstack/skills/setup-pstack/scripts/manage_agents.py)。临时 Git 项目未受信任时没有注册到会话，受信任时两个角色均可见。用回环模型分别请求两个角色，子请求各自包含实现角色的首读要求或注释角色的开场白，模型与父请求一致。卸载后目标目录无角色文件。双角色同时派发时有回环测试卡住，原因未确定，P4 复验并发。未验证桌面 GUI 或线上模型的实际执行效果。
+- 运行 `python -X utf8 -m unittest discover -s tools/port` 检查作用域、重复安装、升级、冲突、人工修改保护及模型覆盖。模型可用性由调用方根据宿主提供，脚本只校验传入集合。没有写入日常用户配置，也不会自动信任项目。
+- 模板不设置模型、推理或速度。工作流只保留两个命名角色，其他分工按任务传递。命令、冲突处理和通用代理回退见 [setup-pstack](../plugins/pstack/skills/setup-pstack/SKILL.md)。
+
 ## P1 正式包验收
 
 Windows，codex-cli 0.178.0，独立 CODEX_HOME。以下记录针对 codex 分支的 P1 插件。后面的基线章节记录移植前的实验。

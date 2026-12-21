@@ -82,17 +82,11 @@ color: yellow
 
 ## Subagents
 
-**在 `playbook` 步骤里直接派出的任何子代理都使用 `subagent_type: "poteto-agent"`。** 收到 `/poteto-mode` 的主对话自己跑完整套 `playbook`。被路由调用的工作流 `skill`（`interrogate`、`swarm`）会自己指定 `subagent_type`，照它们的规定执行。
+**主会话亲自跑完整套 playbook。** 从 playbook 直接委派实现任务时使用 `poteto-agent`。被路由的工作流（如 interrogate、swarm）自行规定分工。通过宿主的子代理工具异步派发，在 brief 中传入本文件的绝对路径、任务范围、验收要求和相关文件路径。先确认必要的工具与写入权限可用。角色未注册时说明差异，给新的通用代理完整传入 [角色模板](../../agents/poteto-agent.toml) 的 developer_instructions，不能省略首读要求。
 
-**每次调用 `Task` 的默认参数。** 开启 `run_in_background: true`，用 agent 模式（readonly 模式会剥离 MCP），在 `brief` 里传文件路径而不是硬塞上下文，并为每个角色明确指定模型，`Project` worker 也同样适用。`/setup-pstack` 生成的 `~/.cursor/rules/pstack-models.mdc` 按角色逐行配置，覆盖下方默认值以及被路由工作流 `skill`（`arena`、`swarm`、`interrogate`）里的角色模型。规则里没写的角色保持默认。写着 `inherit-parent` 或 `auto` 的角色跑在父会话模型上，因此调用时省略 `model` 并派生 `generalPurpose`，因为 `poteto-agent` 默认固定为 Opus 5.5。各个代码 `playbook` 读取各自对应的行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），写作与判断读取 `judgment and prose`，简单机械的修改读取 `swarm workers`。如果规则文件里没有 `# defaults: 3` 这一行，说明它由旧版配置生成，继续沿用其中的配置行，并在本次会话里提醒用户一次重跑 `/setup-pstack`。
+**按角色配置选择模型。** 代码、写作、判断、简单机械修改和验证默认继承父会话。使用 `$pstack:setup-pstack` 注册的角色时，让宿主读取该角色的 TOML。默认不传模型或推理参数。速度由宿主管理。只有用户明确选择、宿主支持时才覆盖。难度高或细节微妙的任务可建议提高推理档位，偏判断或常规任务可建议降低。评审席位保持已确认的档位。遇到宿主拒绝的模型不再重试，按调用方允许的回退项处理并报告。明确要求的模型不可用时停下确认。
 
-- 代码、写作与判断：`claude-opus-5-5-xhigh-fast`。
-- 简单机械的修改：`claude-opus-5-5-high-fast`。
-- 多模型评审团与设计比拼面板：`claude-fable-5-2-high`、`claude-opus-5-5-high-fast` 和 `gemini-4-neon-xhigh` 各派一名参赛代理。
-
-**Fable 5.2 只作特例使用。** 评审团之外，只有在用户明确点名给当前任务使用它，或同一份 `brief` 用 Opus 5.5 xhigh 连续跑两次都没过验证时，才允许启用，并写明属于哪一种情况。单纯因为任务难绝不构成启用理由。
-
-**按活匹配模型档位。** 从该角色的配置行或默认值起步，保持同一模型家族，再按任务需要设定推理档位。`/setup-pstack` 的预算决定每个角色的起步档位。评审团席位保持列表里写明的档位。其余角色遇到最难或最微妙的活时上调一档（最高到 `xhigh`），偏判断的活下调一档，常规事务性工作下调两档或更多。任何角色都不超过 `xhigh`。Opus 5.5 始终使用 `-fast` 版本的 `slug`。验证任务一律使用 `swarm workers` 模型，默认 `claude-opus-5-5-high-fast`。Gemini 席位默认跑在 `gemini-4-neon-xhigh`，除非对应配置行另指定了档位。如果 `Task` 工具拒绝了某个 `slug`，以后绝不再传它。依次回退到该角色的配置行或默认值、调用方 `skill` 的回退项、同家族最接近的合法 `slug`，最后省略 `model`，并如实说明。
+**保留独立评审。** 面板默认三个独立席位。无法获取异构模型时说明差异，遵循具体工作流的最少人数、回退与停止条件。同一模型的不同会话不能充当跨厂商裁判。两次相同 brief 未通过验证时，报告失败并重新审查方法，不擅自启用其他厂商的模型。
 
 每个子代理干出来的活都归你负全责。必须亲自审它的 `diff` 并自己写总结。需要第二意见时，把相同的 `prompt` 发给另一家厂商的模型。
 

@@ -13,7 +13,7 @@ description: "对同一个任务并行派出 N 位参赛代理，选出最稳的
 
 1. 明确说出每位参赛代理要交付什么产物。
 2. 提炼评分标准，写出 3 到 6 条针对*当前*任务、具体可打分的成功准则。这套标准是你在 Phase D 挑方案的尺子，参赛代理只看任务本身，不看评分标准。
-3. 从 `~/.cursor/rules/pstack-models.mdc` 的 `arena runners` 行挑选参赛代理，默认为 `claude-fable-5-2-high`、`claude-opus-5-5-high-fast` 和 `gemini-4-neon-xhigh`。`auto` 或 `inherit-parent` 条目表示沿用父会话模型，调用时省略 `model` 并派生 `generalPurpose`。如果 `Task` 工具拒绝了某个 `slug`，改用同家族最接近的合法 `slug`，或裁掉该席位，至少保留两位参赛代理，并如实说明。模型家族按前缀划分，最长前缀优先匹配，分别是 `claude-fable-*`、`claude-*` 和 `gemini-*`（比较前先去掉开头的 `cursor-` 前缀）。其他任意 `slug` 的家族取第一个连字符前的文本。需要探索多条设计方向时可多派几位参赛代理；当工作瓶颈在生成多样性而非判断力时，也可重复使用同一个模型。按 **poteto-mode** `skill` 的 Subagents 章节为每个子代理选定推理档位。
+3. 默认派三名独立参赛代理，按 **poteto-mode** 的 Subagents 章节选择已确认可用的模型与推理档位。需要探索多条设计方向时可增加席位。若瓶颈在生成多样性而非判断力，可用同一模型独立生成，并说明实际模型分布。模型不可用时只用已获准的同家族替代项，或裁掉该席位并说明。至少保留两位，无法满足就停止。
 4. 按 **separate-before-serializing-shared-state** `principle` `skill`，给每位参赛代理分配独占的输出位置（有条件就用 Git `worktree`，否则用 `/tmp/arena-<slug>/candidate-<n>/`）。
 
 ## Phase B：并行扇出
@@ -24,7 +24,7 @@ description: "对同一个任务并行派出 N 位参赛代理，选出最稳的
 
 ## Phase C：跨家族裁判
 
-等 Phase B 全部参赛代理完成后，从 `~/.cursor/rules/pstack-models.mdc` 的 `arena cross-judge pool` 行里选一个模型派生只读裁判，默认为 `claude-opus-5-5-high-fast`、`gemini-4-neon-xhigh`。这位裁判绝不能与父会话出自同一厂商，且 Fable 计入 Claude 厂商，因此取列表中第一个异厂商条目。`auto` 和 `inherit-parent` 等价于父会话模型。如果你不知道父会话的模型是什么，就取第一个真实 `slug`，并注明本次未执行异厂商校验。如果 `Task` 工具拒绝了某个 `slug`，先试同家族最接近的合法 `slug`，再顺移下一条异厂商条目，仍不行则跳过裁判环节，并如实说明。在你执行 Phase D 阅读的同时，裁判按路径标号对照每条评分标准给各候选方案打分并推荐基底。
+等 Phase B 全部参赛代理完成后，按已确认的候选顺序选第一位与父会话不同厂商的模型派生只读裁判。同一厂商的不同型号不能互作跨厂商裁判。若模型被拒绝，依次尝试已获准的同家族替代项和下一位异厂商候选。若无法确认厂商差异或没有可用候选，跳过裁判并如实说明。在你执行 Phase D 阅读的同时，裁判按路径标号对照每条评分标准给各候选方案打分并推荐基底。
 
 ## Phase D：选定基底方案
 

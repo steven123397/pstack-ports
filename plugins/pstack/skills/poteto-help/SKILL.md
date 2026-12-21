@@ -23,26 +23,26 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 检查会影响回答的本地状态，且只在确实影响结论时才提：
 
-- 没有 `~/.cursor/rules/pstack-models.mdc`，说明用户还没跑过 `/setup-pstack`，所有角色都会走默认模型。
+- 检查当前会话是否加载了 poteto-agent 和 comment-sicko，确认项目受信任、作用域正确。默认继承父会话，不凭模型配置缺失判断安装状态。
 - 项目里没有 `verify-*` skill 或其他应用测试 `harness`，说明代理没有脚本化驱动应用的手段。当问题涉及证明改动生效时，提一下 `/create-verification-skill`。
 - 项目里没有形式化验证 `skill`，说明超出单测覆盖范围的属性还没验证手段。当问题涉及并发竞争、不变量或单测极难撞到的边界时，提一下 `/create-formal-verification-skill`。如果项目里已经有形式化验证 `skill`，且它覆盖的代码在上次同步记录的 commit 之后发生过变更，当问题碰到这块代码时提醒跑 `/maintain-formal-verification-skill`。
 
-如果缺少模型规则文件且这件事当前有影响（用户是新手、问到了配置或成本，或者答案依赖具体跑哪些模型），问一句现在要不要为各角色选好模型和推理预算。每次对话最多问一次。如果用户需求本身也不清楚，把两个问题合在一起问。提供两个选项：
+角色缺失且影响当前回答时，问一次是否现在注册并检查模型。若需求也不清楚，合并提问。提供两个选项。
 
-- 现在配：给对方 `/setup-pstack` 去敲，同时正常回答他们原本的问题。
-- 以后再说：正常回答问题，顺带补一句「跑 `/setup-pstack` 之前，所有角色都会用默认模型」。
+- 现在配。引导运行 `$pstack:setup-pstack`，同时回答原问题。
+- 以后再说。回答原问题，并说明未注册角色时需要向通用代理传入完整职责。
 
 ## 完成安装与初始配置
 
-1. 在对话框里敲 `/add-plugin pstack` 安装，或从侧边栏 Customize 里添加。
-2. 运行 [`/setup-pstack`](../setup-pstack/SKILL.md)。它会问你推理预算、为每个角色配好模型并写入规则文件（对新开对话生效）。接着如果项目里还没有，它会各问一次要不要生成验证 `skill` 和形式化验证 `skill`。
-3. 带上一个目标和一个能判通过/失败的完成标准，用 `/poteto-mode` 跑一个真实任务。
+1. 按 [安装说明](../../README.md) 添加 codex 分支的市场并安装插件。
+2. 运行 [`$pstack:setup-pstack`](../setup-pstack/SKILL.md)，选择角色作用域及可选模型覆盖。项目缺少验证或形式化验证技能时会各询问一次是否生成。
+3. 新建会话检查角色是否生效。给出目标和明确的通过条件，用 `$pstack:poteto-mode` 跑真实任务。
 
 装上插件后，在你主动调用之前不会改变任何行为。只有 `/setup-pstack` 会根据用户的自然语言自动加载。完整说明见 [README](../../README.md) 和 [指南第 1 篇](../../docs/guide/01-setup.md)。可以顺手帮用户把第一条 `prompt` 组织好，写法参考 [`references/prompting.md`](references/prompting.md)。
 
-如果用户担心成本，直接讲清楚 token 花在哪、怎么省：`pstack` 多花的 token 主要在子代理和多模型评审团上。重跑 `/setup-pstack` 选低一档预算或便宜点的模型即可。把角色设为 `auto` 或 `inherit-parent` 会沿用主对话模型，主对话开 Auto 或用便宜模型时很省钱。缩短评审团列表能直接减少并行子代理数（列表里每项开一个）。把 `/poteto-mode` 留给真正需要严谨对待的活。
+如果用户担心成本，说明开销主要在子代理和评审团。按需选用可用的低成本模型或较低推理档位。在工作流允许范围内调整人数，保留规定的独立评审和最低席位。
 
-`pstack` 面向 Cursor 构建，但也支持在 Claude Code 里安装：先 `/plugin marketplace add cursor/plugins`，再 `/plugin install pstack@cursor-plugins`。在 Claude Code 里所有命令带 `pstack:` 前缀（如 `/pstack:poteto-mode`），具体名称映射见 [Claude Code 适配说明](../../docs/harness/claude-code.md)，遇到 Bugbot 或 Automations 这类 Cursor 专属能力时会输出一行跳过说明后继续。
+更新插件后，按 [安装与配置](../../docs/guide/01-setup.md) 同步角色，已手动修改的文件需要单独核对。
 
 其他支持 Agent Skills 格式的工具也能读取这些 `skill` 文件。不过大多数工作流 `skill`（包括 `/poteto-mode`、`/how` 和 `/teach`）需要派生 Cursor 子代理（部分带按角色指定的模型），而且 Custom Mode 和 `/loop` 属于 Cursor 特性，因此这些部分在别的工具里可能跑不通。
 
@@ -141,7 +141,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 |---|---|
 | 聊了几轮后模式不再起作用 | 当初是直接按回车启动的。改用 Custom Mode 常驻，或者每个新任务开头重敲 `/poteto-mode`。 |
 | 问了个新问题却被当成上个任务的下一步 | 开头加一句「新任务（new task）」，或者直说这轮不需要走模式。 |
-| 改完模型配置没生效 | `/setup-pstack` 写的规则只对新会话生效，重开一个对话。 |
+| 改完模型配置没生效 | 在新会话检查角色是否已加载、项目是否受信任、有无同名覆盖以及模型是否可用。 |
 | 花费的 token 比预期多 | 看上文「完成安装与初始配置」里的成本控制段落。 |
 | 某个 `skill` 没自己触发加载 | 只有 `/setup-pstack` 会靠自然语言自动加载；其他 `skill` 都要手动敲命令或由 `/poteto-mode` 按需拉起，且它不会全量调用。 |
 | 多个并行代理互相覆盖文件 | 给每个代理单开独立 `worktree`，或直接派成各自独占虚拟机的云端代理。 |

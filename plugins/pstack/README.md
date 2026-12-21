@@ -9,7 +9,7 @@ codex plugin add pstack@pstack-ports
 
 在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。60 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
 
-当前只完成打包及发现机制。角色注册、模型配置、工作流中的 Cursor 专属命令仍待适配。请先跳过原版的自动配置步骤。
+在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册两个角色（Python 3.11+）。默认沿用父会话模型。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。核心工作流中的平台专属命令仍在适配。
 
 ## 更新与卸载
 
@@ -123,7 +123,7 @@ codex plugin add pstack@pstack-ports
 | [`/interrogate`](./skills/interrogate/SKILL.md) | 手头有份 `diff`，想让不同模型轮番去攻破它，只留下实跑验证过的问题条目。 |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | 想从你实际干活的历史记录里提炼出属于你自己的 `<你的名字>-mode` 技能。 |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 想搭一个点按钮就能通过 webhook 唤醒 Grok Bot 的页面或面板，包含 sender key 安全托管和 Tailscale 暴露。 |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 配置 `pstack` 每个角色用什么模型和推理预算。自动探测可用模型并写入配置规则。 |
+| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 注册、更新或移除两个 Codex 角色，按需指定模型和推理档位。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 一个长任务刚落地，想把踩过的坑和有效套路沉淀成对现有 `skill` 的具体修改。 |
 | [`/correct`](./skills/correct/SKILL.md) | 老是在同类低级错误上反复纠正代理。挖掘历史里的重复错误类型，按能生效的最高层级根治（先架构，再类型/lint/CI，再测试，文档放最后），并维护一张「规则与强制执行机制对照表」。 |
 | [`/no-prose`](./skills/no-prose/SKILL.md) | 想裁掉面向代理的冗余 Markdown 散文。清点文档、规则和 `skill`，把可强制执行的陈述换成代码、类型、lint 或测试，删掉无效散文，并按盲测消融删去未达标的留存文本。 |
@@ -190,11 +190,11 @@ poteto-help:       /poteto-help 审这个分支我该用哪个 skill？
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 运行在收到这条命令的当前对话里。由这个主对话掌握 `playbook`、待办清单以及所有子代理的派发。
 
-`pstack` 还附带了 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md)，专门用来包装流程里派出去干活的子代理。它开工前会通读整份 `poteto-mode`（包含内联的 24 条 `principle` 索引）。要是偷懒换成默认的 `generalPurpose`，就会漏读这些规则导致行为跑偏。注意不要派 `poteto-agent` 去跑 `playbook` 本身。
+`pstack` 还附带了 [`poteto-agent`](./agents/poteto-agent.toml)，专门用来包装流程里派出去干活的子代理。它开工前会通读整份 `poteto-mode`（包含内联的 24 条 `principle` 索引）。要是偷懒换成没收到角色指令的通用代理，就会漏读这些规则导致行为跑偏。注意不要派 `poteto-agent` 去跑 `playbook` 本身。
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 和 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) 走的是同一套规范包装。
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 和 [`poteto-agent`](./agents/poteto-agent.toml) 走的是同一套规范包装。
 
-另外还附带了 [Comment Sicko](./agents/comment-sicko.md)，一个只读的注释审查代理，对应 `subagent_type: "comment-sicko"`。通常通过 [`/no-comments`](./skills/no-comments/SKILL.md) 间接拉起，不需要手动调用。
+另外还附带了 [Comment Sicko](./agents/comment-sicko.toml)，一个只改注释的审查代理，对应 `comment-sicko`。通常通过 [`/no-comments`](./skills/no-comments/SKILL.md) 间接拉起，不需要手动调用。
 
 ## 24 条 `principle`
 
@@ -252,9 +252,7 @@ Cursor 自带的 Plan Mode 已经很好用，跟 `pstack` 配合得很顺。不�
 
 直接敲 [`/automate-me`](./skills/automate-me/SKILL.md)。它会翻你近期的对话记录，根据你平时真实的干活习惯起草一份 `<你的名字>-mode` `skill`，底层依然走 `pstack` 路由。你既保留了 `pstack` 的底座，又能拥有与 `poteto-mode` 并列的个人模式。
 
-模型配置也全可定制。敲 [`/setup-pstack`](./skills/setup-pstack/SKILL.md)，它会探测你可用的模型，写一份简短的全局常驻规则，把每个角色（写代码、做判断、多模型评审团）映射到指定模型。每个 `skill` 都会读这份规则，没配时就退回合理的默认值，你只需要覆盖自己关心的项。
-
-当上游默认模型更新时，之前写下的规则还会钉在旧默认值上，直到你重跑一次 `/setup-pstack`。重跑会自动替换它能识别出来的旧默认值，同时保留你手动改过的自定义角色。如果要清掉它识别不出的旧绑定，先把对应那一行或整个规则文件删掉就行。
+用 [`$pstack:setup-pstack`](./skills/setup-pstack/SKILL.md) 检查两个角色的配置。模型与推理档位默认沿用父会话，速度由宿主管理。只在确认宿主可用且你明确选择时才写入覆盖项。重跑时也可以让单个角色恢复继承。
 
 ## Automations
 
