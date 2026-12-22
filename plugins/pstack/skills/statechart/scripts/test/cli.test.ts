@@ -20,7 +20,7 @@ function run(
   {
     args = [],
     view = path.join(dir, "view.mjs"),
-    java = path.join(here, "java.ts"),
+    java = process.env.STATECHART_TEST_JAVA ?? path.join(here, "java.ts"),
     command = [process.execPath, path.join(here, "../statechart.ts")],
     env = {},
   }: {
@@ -251,7 +251,7 @@ function startCommand(
   dir: string,
   parent: string,
   {
-    java = path.join(here, "java.ts"),
+    java = process.env.STATECHART_TEST_JAVA ?? path.join(here, "java.ts"),
     tmpdir = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-tmpdir-")),
   }: { java?: string; tmpdir?: string } = {},
 ) {

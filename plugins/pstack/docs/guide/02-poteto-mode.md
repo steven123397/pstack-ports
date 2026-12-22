@@ -98,7 +98,7 @@ flowchart TD
 一直跑到完成为止
 ```
 
-短指令能管用，是因为 `playbook` 在底层撑住了流程骨架，而 Custom Mode 会把 `/poteto-mode` 钉在每一轮对话的上下文里（开启方式见 [安装与配置](./01-setup.md#run-your-first-task)）。你只需用大白话表达意图，规矩和严谨性由 `skill` 兜底。
+用 [安装与配置](./01-setup.md) 中的 `$pstack:poteto-mode` 显式启动，写清目标与验收标准。具体步骤由匹配的 playbook 提供。新开会话时重新选择技能。
 
 ## 用「新任务」切换话题
 

@@ -5,7 +5,7 @@
 ## 基线前置条件
 
 - 在 `http://127.0.0.1:4173` 启动 Notes，并使用一次性临时数据目录。
-- 设置 `NOTES_DATA_DIR=/tmp/notes-verify-$RUN_ID`，防止并发运行共享状态。
+- PowerShell 用 `$env:NOTES_DATA_DIR = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))).FullName`，Bash 用 `NOTES_DATA_DIR=$(mktemp -d) && export NOTES_DATA_DIR`，防止并发运行共享状态。
 - 预置两条种子笔记，标题分别为 `Quarterly plan` 和 `Grocery list`。
 - 确保 `control-notes` 和 `notes` CLI 已加入 `PATH`。
 - 运行 `control-notes doctor`，确认返回预期的 URL、数据目录和构建版本。

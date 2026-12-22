@@ -5,11 +5,15 @@ description: "用 TLC 校验 TLA+ 模型或编译 Lean 4 证明，并画成 Merm
 
 # Statechart
 
+**先通读全文。** 宿主可能只注入开头。按本技能的实际路径读取完整 `SKILL.md` 直到文件末尾，必要时分段读取。无法读全时报告缺口并暂停依赖缺失内容的步骤。
+
 用操作者的日常语言，画出 TLA+ 系统的状态流转过程，或 Lean 4 证明的推导结构。
 
 ## 运行方式
 
-`scripts/statechart` 会自动挑选运行时执行 `scripts/statechart.ts`，支持 Node 22.18 至 22.x、Node 23.6 及以上、Bun 1.1.5 及以上，或 Deno 2.0 及以上版本。在原生 Windows 下，请使用 Node 22.18 至 22.x 或 Node 23.6 及以上版本，直接运行 `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts`。第一个位置参数决定进入 TLA+ 还是 Lean 4 模式。两种模式下，`--out DIR` 都必须是新目录或空目录。
+`scripts/statechart` 会自动挑选运行时执行 `scripts/statechart.ts`，支持 Node 22.18 至 22.x、Node 23.6 及以上、Bun 1.1.5 及以上，或 Deno 2.0 及以上版本。在原生 Windows 下，请使用 Node 22.18 至 22.x 或 Node 23.6 及以上版本，直接运行 `node --disable-warning=ExperimentalWarning "<skill dir>/scripts/statechart.ts"`。第一个位置参数决定进入 TLA+ 还是 Lean 4 模式。两种模式下，`--out DIR` 都必须是新目录或空目录。
+
+路径包含空格时给脚本与文件分别加引号。PowerShell 用 `$env:TLA2TOOLS` 指向已有的 tla2tools.jar，必要时用 `$env:JAVA` 指定 Java 可执行文件。WSL 使用发行版内的路径与运行时。输出目录按运行隔离。只有退出码 0 或 1 且对应产物存在时才解读报告，工具失败不算证明。
 
 ### TLA+ 模型
 

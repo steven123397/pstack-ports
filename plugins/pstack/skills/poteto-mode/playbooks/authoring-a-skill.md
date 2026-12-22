@@ -2,7 +2,7 @@
 
 **这份 `skill` 的行文口吻和精准度归你把关。**
 
-1. 调用 **create-skill** `skill`（Cursor 内置，专门用于编写 `SKILL.md`）。
+1. 使用可用的 **skill-creator** 编写或修改 `SKILL.md`，遵循目标目录已有结构。
 2. 校验这份 `skill`：确认 frontmatter 包含 `name` 和 `description`，引用的文件全部存在，跨 `skill` 链接均可解析。
 3. 涉及结构化规则时补测试用例；纯主观风格类可跳过。
 4. 收尾执行 **Opening a PR**。

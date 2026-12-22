@@ -5,6 +5,8 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 # Poteto help
 
+**先通读全文。** 宿主可能只注入开头。按本技能的实际路径读取完整 `SKILL.md` 直到文件末尾，必要时分段读取。无法读全时报告缺口并暂停依赖缺失内容的步骤。
+
 直接回答用户关于 `pstack` 的问题，给对方一条现成能发的 `prompt`，并附上答案出处对应的文件链接。遇到咨询类问题时不要直接替用户开工：用户问的是怎么用，而跑一轮 `pstack` 要消耗实打实的 token，应该把决定权和 `prompt` 交回给用户自己发。
 
 如果用户发的是直接干活的请求（比如「用 pstack 修一下这个 bug」），这就不算帮助提问。此时直接读取 [`poteto-mode`](../poteto-mode/SKILL.md)，按它的流程开工，并顺口提醒一次开 Custom Mode 可以让它每轮常驻。
@@ -44,19 +46,11 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 更新插件后，按 [安装与配置](../../docs/guide/01-setup.md) 同步角色，已手动修改的文件需要单独核对。
 
-其他支持 Agent Skills 格式的工具也能读取这些 `skill` 文件。不过大多数工作流 `skill`（包括 `/poteto-mode`、`/how` 和 `/teach`）需要派生 Cursor 子代理（部分带按角色指定的模型），而且 Custom Mode 和 `/loop` 属于 Cursor 特性，因此这些部分在别的工具里可能跑不通。
-
 ## 用 `/poteto-mode` 开始一个任务
 
 `/poteto-mode` 会把任务匹配到一个 `playbook`，把步骤原样抄进待办清单，跑到对应步骤时自动调起其他 `skill`。好 `prompt` 只写清目标和验收标准，不手列一串 `skill`（人手排顺序反而容易打乱或漏步）。帮用户措辞前先读 [`references/prompting.md`](references/prompting.md)，更多示例看 [指南第 2 篇](../../docs/guide/02-poteto-mode.md)。
 
-`/poteto-mode` 能不能跨轮常驻，取决于怎么启动它：
-
-- 选中 `/poteto-mode` 直接按回车，只附着在当前这一条消息上，聊几轮就淡出了。
-- 按 Option+Enter（Mac）或 Alt+Enter（Windows），或者在技能条目上选 Use as Mode，会把它设为 Custom Mode。退出模式前每一轮都在上下文里，又不干扰普通闲聊对话。
-- Cursor 官方文档说明 Custom Mode 支持 Agents 窗口和 CLI。在其他界面里，每次开新任务时手动带 `/poteto-mode` 即可。
-
-聊到这一块时附上 [Cursor skills 文档](https://cursor.com/docs/skills) 链接。长对话中途切话题时，加一句「新任务（new task）」让模式重新匹配新 `playbook`。`/poteto-mode` 跑 `playbook` 步骤派出的子代理默认就是 `poteto-agent`；如果想让自己手动派的子代理也套用同款风格，派生时指定 `subagent_type: "poteto-agent"`。
+在新会话显式输入 `$pstack:poteto-mode`。长对话切换目标时写清「新任务」并重新匹配 playbook。主会话负责流程，委派实现时指定 `poteto-agent`，传入当前安装版本的 worker.md 和 SKILL.md 绝对路径。
 
 ## 按场景挑选 `skill`
 
@@ -114,8 +108,8 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 不在 `pstack` 本包里的项：
 
-- `/deslop`、`control-cli` 和 `control-ui` 来自 `cursor-team-kit` 插件。
-- `/loop` 和 `/create-skill` 是 Cursor 内置功能。
+- 提交前检查 diff 并复测。CLI 直接运行，网页和桌面使用对应工具操作，不能实测时明确写出缺口。
+- 循环由当前会话按停止条件推进，持久唤醒取决于宿主。编写技能时优先用 skill-creator。
 - `pstack` 没有 `/orchestrate` 这个斜杠 `skill`。如果 `/` 菜单里冒出 `/orchestrate`，那是别的插件提供的。
 
 ## `playbook` 和 `principle`
@@ -129,9 +123,9 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 - 「full autopilot on this queue」「这条队列跑全自动」→ `Autopilot-full`；「autopilot, don't merge」「全自动但别合」→ `Autopilot-stack`。
 - 「run the eval playbook」「跑一遍 eval playbook」→ `Eval`。
 
-不挂 `/poteto-mode` 直接说「babysit this pr」时，可能会误触发 Cursor 自带的同名技能。全部 `playbook` 列在 [`poteto-mode`](../poteto-mode/SKILL.md) 的 Playbooks 一节；开 PR、盯盘和合入的完整流程见 [指南第 6 篇](../../docs/guide/06-verify-and-ship.md)。
+不挂 `/poteto-mode` 直接说「babysit this pr」时，可能会误触发 其他同名技能。全部 `playbook` 列在 [`poteto-mode`](../poteto-mode/SKILL.md) 的 Playbooks 一节；开 PR、盯盘和合入的完整流程见 [指南第 6 篇](../../docs/guide/06-verify-and-ship.md)。
 
-`pstack` 没有专门的规划 `skill`，Cursor 自带的 Plan Mode 跟它配合得很好。遇到跨阶段或叠栈 PR 的任务，让 `/poteto-mode` 出计划会命中 [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md)，它只交付计划不直接写代码。如果是设计分叉，先用 `Prototype` playbook 或 `/architect` 在代码里敲定。
+`pstack` 没有专门的规划 `skill`，宿主的计划模式 跟它配合得很好。遇到跨阶段或叠栈 PR 的任务，让 `/poteto-mode` 出计划会命中 [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md)，它只交付计划不直接写代码。如果是设计分叉，先用 `Prototype` playbook 或 `/architect` 在代码里敲定。
 
 `principle` 是一条原则一篇的短 `skill`，`/poteto-mode` 会自动读它们并在回复里引用。平时很少手动触发，而是直接点名字纠偏，比如「按 Prove It Works 来，给我看真实输出」。想按需单独加载某一条时，敲 `/principle-<name>` 依然管用。全部 24 条见 [指南第 8 篇](../../docs/guide/08-principles.md)。
 
@@ -145,7 +139,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 | 花费的 token 比预期多 | 看上文「完成安装与初始配置」里的成本控制段落。 |
 | 某个 `skill` 没自己触发加载 | 只有 `/setup-pstack` 会靠自然语言自动加载；其他 `skill` 都要手动敲命令或由 `/poteto-mode` 按需拉起，且它不会全量调用。 |
 | 多个并行代理互相覆盖文件 | 给每个代理单开独立 `worktree`，或直接派成各自独占虚拟机的云端代理。 |
-| 过夜循环忙活了一晚啥也没做完 | `/loop` 需要一个能判通过/失败的硬条件，不能给时长。详见 [指南第 7 篇](../../docs/guide/07-overnight.md)。 |
+| 过夜循环忙活了一晚啥也没做完 | 持续任务需要一个能判通过/失败的硬条件，不能给时长。详见 [指南第 7 篇](../../docs/guide/07-overnight.md)。 |
 | 代理看编译变绿就宣布完工 | 直接要真实命令输出、应用操作流、落库实值或 profile，这就是 `Prove It Works` 原则。 |
 
 中途任务跑偏时，[`references/prompting.md`](references/prompting.md) 里有现成的一句话纠偏模板；更多踩坑和实用 `prompt` 看 [指南第 10 篇](../../docs/guide/10-recipes-and-pitfalls.md)。

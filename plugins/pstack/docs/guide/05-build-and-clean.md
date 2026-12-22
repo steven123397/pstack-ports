@@ -56,7 +56,7 @@
 
 ## 提交 commit 前先把脏东西洗掉
 
-[Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) 在每次提交前都会对 `diff` 跑一遍 `/deslop`，而 `poteto-mode` 会拿 [`/unslop`](../../skills/unslop/SKILL.md) 过一遍 PR 描述和 commit 正文。`/deslop` 在 `cursor-team-kit` 插件里，不在 `pstack` 本包内。如果你没装那个插件，直接用大白话提同样的要求就行：删掉解说步骤的废话注释、没有依据的防御判断、没人调的兼容分支，以及跟本任务无关的顺手改动。
+[Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) 要求提交前逐块审查改动，删掉解说步骤的废话注释、没有依据的防御判断、没人调的兼容分支，以及跟本任务无关的顺手改动。复测后，用 [`$pstack:unslop`](../../skills/unslop/SKILL.md) 检查 PR 描述和提交正文。
 
 处理文字时，`/unslop` 可以指定目标并追加你自己的忌口：
 
@@ -76,7 +76,7 @@
 
 [`/no-comments`](../../skills/no-comments/SKILL.md) 会派 [Comment Sicko](../../agents/comment-sicko.toml) 上场。它是个只改注释的审查员，手里的白名单极短：版权许可头、公共 API 文档注释、解释代码表达不出的约束链接，以及被外部依赖强迫产生且你改不了的怪异行为。白名单之外的一律砍掉。自家代码里的反直觉怪癖不在豁免之列，Comment Sicko 会把那条注释打成重构标记，由 `/no-comments` 从根因修掉。如果注释里写着「千万别删」这类约束，这个 `skill` 会提议把约束改写成类型、测试或 lint 规则。不管走哪条路，注释本身都得删。
 
-这三个清理工具的分工记清楚：`/deslop` 清代码里的 `slop`，`/unslop` 清文案里的 `slop`，`/no-comments` 把注释交给没写过这段代码的人来砍。
+这三个清理工具的分工记清楚：提交前的 diff 检查清理多余代码，`/unslop` 清文案里的 `slop`，`/no-comments` 把注释交给没写过这段代码的人来砍。
 
 **避坑提醒：** 清理环节不是锦上添花的可选项。满屏废话注释和冗余兜底代码的 `diff`，在评审人眼里就是半成品，而且多出来的代码往往就是下一个 bug 藏身的地方。觉得 `diff` 发胖了，提交前就喊一声 `deslop it`，别等 review 打回来再改。
 

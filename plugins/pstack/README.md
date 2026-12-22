@@ -33,7 +33,7 @@ codex plugin add pstack@pstack-ports
 
 开工前先挂上 [`/poteto-mode`](./skills/poteto-mode/SKILL.md)。它会读你的需求，挑出匹配的 `playbook`，并在跑每一步时拉起需要的其他 `skill`。
 
-输入任务前先从 `/` 菜单里点选 `/poteto-mode`，好让 Cursor 把这条 `skill` 挂到当前消息上。
+输入任务前，先在 Codex 中选择 `$pstack:poteto-mode`。下文保留上游的斜杠简称，实际调用用 `$pstack:技能名`。
 
 ### 直接用 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 就行
 
@@ -85,9 +85,9 @@ codex plugin add pstack@pstack-ports
 
 完整的规则和 `playbook` 匹配表见 [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md)。
 
-想让 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 在整个多轮对话里常驻生效，从 `/` 菜单选中它后按 Option+Enter（Mac）或 Alt+Enter（Windows），不要直接按回车。这样它会作为 [Custom Mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode) 挂载（Cursor 的 Agents 窗口和 CLI 均支持），在退出模式前每一轮都留在上下文里。直接按回车只会附着在当前这一条消息上。
+换新会话或切换目标时，重新显式选择 [`$pstack:poteto-mode`](./skills/poteto-mode/SKILL.md)，给出目标和验收标准。
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 和 Cursor 的 `/loop` 命令是绝配。你可以让 Cursor 连跑好几个小时，同时不丢掉工程严谨性。
+长任务写清可判定的退出条件。持续唤醒和 PR 自动化还在适配，当前会话结束后不保证继续运行。
 
 ## 全部 `skill`
 
@@ -232,19 +232,15 @@ poteto-help:       /poteto-help 审这个分支我该用哪个 skill？
 
 </details>
 
-## 未随本包附带的内容
+## 本地执行条件
 
-`poteto-mode` 引用了几个并不在本插件里的组件：
-
-- `/deslop` 和 `deslop` `skill` 属于 `cursor-team-kit` 插件。
-- `control-cli`（用于 CLI 和 TUI）与 `control-ui`（用于浏览器、Electron 和 Web）同样在 `cursor-team-kit` 里。
-- `/create-skill` 是 Cursor 内置能力。Cursor 还内置了一个盯 PR 的 `/autopilot`；在 `poteto-mode` 里，查 PR 状态的请求会统一走 [Babysit playbook](./skills/poteto-mode/playbooks/babysit.md)。
-
-想用完整套功能，把 `cursor-team-kit` 和 `pstack` 一起装上就行。
+- 提交前按 [poteto-mode](./skills/poteto-mode/SKILL.md) 检查 diff 和测试，送审前执行注释审查。
+- CLI 和 TUI 在终端实跑，网页与桌面应用使用对应的可用工具。缺少验证通道时报告未验证项。
+- 编写技能时优先使用 skill-creator。查 PR 状态走 [Babysit playbook](./skills/poteto-mode/playbooks/babysit.md)，完整的 PR 生命周期仍待适配。
 
 ## 为什么没有专门的规划 `skill`？
 
-Cursor 自带的 Plan Mode 已经很好用，跟 `pstack` 配合得很顺。不过就我个人而言，我不太迷信写纸面规划，最好的规格说明书就是代码本身。如果你确实需要出书面计划，[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 里有对应 `playbook` 兜底，只是不设为默认动作。
+Codex 的计划模式 已经很好用，跟 `pstack` 配合得很顺。不过就我个人而言，我不太迷信写纸面规划，最好的规格说明书就是代码本身。如果你确实需要出书面计划，[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 里有对应 `playbook` 兜底，只是不设为默认动作。
 
 ## 改成你自己的风格
 

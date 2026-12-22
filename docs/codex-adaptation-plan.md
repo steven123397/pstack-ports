@@ -49,6 +49,8 @@
 
 ### P3 · 原位改写核心工作流，交付本地版
 
+首轮本地适配与实测见[平台笔记](codex-platform-notes.md#p3-本地工作流)。本阶段区分技能注入、人工按流程执行和模型自主执行。
+
 - 在 `poteto-mode/SKILL.md` 直接替换 Task、Project、模型和工具调用。保留首读、原则完整阅读及引用、Architect 方案比较、原型探索和独立复核。明确主代理负责最终审阅。验证角色能可靠收到 `worker.md` 前保留显式首读。
 - 逐条核对 24 条原则和其余技能。先跑通 bug-fix、feature、investigation、refactoring、prototype、perf-issue 等常用流程。替换 `cursor-team-kit` 依赖，用实际可用的终端、浏览器或桌面操作验证产物。没有实跑通道就写明未验证。
 - 检查 `statechart`、`bootstrap.ts`、`worktree-audit.sh`、日志路径、临时目录和示例。区分 PowerShell、Bash、WSL 依赖，避免把依赖安装进受跟踪的插件目录。
