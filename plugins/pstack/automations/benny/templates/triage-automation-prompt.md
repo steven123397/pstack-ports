@@ -1,14 +1,16 @@
 # Triage automation prompt
 
-> Source material for the copied setup workflow. Paraphrase this intent into a built-in `automate` draft after `automate` confirms that the copied pack is committed in the repository where the automation will run.
+> Local Codex task. Read the configured Slack channel for new human root reports since this stage’s last completed timestamp, as described in setup-benny.
 
-Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for this run.
+Read and follow `.pstack/benny/skills/triage-issue-reports/SKILL.md` for this run.
 
-Configuration source. Include this repository-relative path only when it is committed in the same target repository. Otherwise paraphrase the configured values. Never use a plugin source or cache path:
+Read the local configuration at the following repository-relative path.
 
 ```text
 {{BENNY_CONFIG_PATH}}
 ```
+
+Before acting, pass each root event below as JSON on stdin to `python .pstack/benny/claim.py triage --channel <configured-id> --verified`. Use --verified only after the setup preflight succeeds in this run. Skip duplicates and stop on errors. Dry runs use --dry-run instead and end before external actions.
 
 Trigger:
 

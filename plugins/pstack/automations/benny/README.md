@@ -1,23 +1,7 @@
-# benny
+# Benny · 可选本地自动化
 
-benny gives you two cursor automations for slack issue reports. one triages each report. the other reproduces confirmed bugs and may prepare a small draft fix.
+默认关闭。安装 pstack 不会创建定时任务或连接 Slack。Benny 分两路处理同一条报告，先分诊，再按分诊结果复现。只允许草稿 PR。
 
-the files in this directory are dormant setup and automation sources. they do not appear as slash skills.
-
-## set it up
-
-1. point cursor at [`FOR_AGENTS.md`](./FOR_AGENTS.md) and name the target repository.
-2. let setup merge this whole directory into the target at `.cursor/automations/benny/`. it must preserve destination-only files and review conflicts instead of overwriting local edits.
-3. let setup enable pstack in the target repository's `.cursor/settings.json` for shared dependencies:
-
-```json
-{
-	"plugins": {
-		"pstack": { "enabled": true }
-	}
-}
-```
-
-4. keep user-owned configuration outside the copied pack, for example in `.cursor/benny/`. adapt [`configuration.example.yaml`](./templates/configuration.example.yaml) and [`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md).
-5. commit `.cursor/settings.json`, `.cursor/automations/benny/`, and any secret-free configuration before enabling either automation.
-6. review each new automation draft or update existing automations in their editors. then send a harmless test report and verify every source-channel post stays in the original thread.
+1. 让 Codex 按 [FOR_AGENTS.md](FOR_AGENTS.md) 为指定仓库配置。复制到 `.pstack/benny/`，配置单独放在 `.pstack/config/`。
+2. 用模拟事件验证触发和去重。另行授权后才能在测试频道验证外发，确认两个本地任务都能使用必需连接，再启用。
+3. 停用时按记录的 ID 暂停或删除两项任务，回读确认，结束正在运行的任务。卸载插件前先完成这一步。用户配置和处理记录独立保留。

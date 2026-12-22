@@ -1,5 +1,11 @@
 # Codex 中文移植记录
 
+## P7 本地历史和可选任务
+
+[交接脚本](../plugins/pstack/skills/poteto-mode/scripts/checkpoint.py) 在 Git 公共目录的 `pstack/handoffs/` 下按任务存储，先原子替换记录再更新最近任务索引。换 worktree 仍可按 ID 接续，独立克隆没有这些本地记录。线程 ID 用于索引，缺少会话工具或原始轨迹时只认能核实的证据。
+
+[Benny](../plugins/pstack/automations/benny/README.md) 需要另行配置。安装插件不会建立调度。领取记录按仓库、阶段、频道和根消息去重，保存在 Git 公共目录。权限由执行任务的代理核实，脚本只检查声明和事件字段。模拟测试覆盖跨工作树接续、未完成输入、缺少预检、频道错误、回复和重复领取。未连接 Slack、工单系统或真实定时任务。
+
 ## P6 本地 PR 工作流
 
 六份 playbook 共用已有的本地派发和 Git 工作树。单次检查用 `--status-only`，持续监控由 watch-pr 轮询。跨轮任务优先用当前会话的 heartbeat，缺少唤醒机制时留下交接点。Stack 将禁止合入写进恢复记录，Full 保留独立验证和操作者放行。

@@ -254,7 +254,7 @@ Codex 的计划模式 已经很好用，跟 `pstack` 配合得很顺。不过就
 
 `pstack` 还附带了一套默认休眠的 [Benny 自动化包](./automations/benny/)。Benny 负责分诊 Slack 上的问题反馈，然后用真实 UI 证据复现并修复确认的 bug。它的文件不会注册成斜杠 `skill`。
 
-要启用它，让 Cursor 读 [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md)。初始化脚本会把整套文件拷进目标仓库的 `.cursor/automations/benny/`，开启 `pstack` 共享技能，并把用户配置独立放在外面。Benny 依赖 Cursor Automations 运行时，因此仅限 Cursor 使用。
+要配置 Benny，让 Codex 读 [FOR_AGENTS.md](./automations/benny/FOR_AGENTS.md)。先验证目标仓库、Slack 和工单权限，再按需启用两项本地任务。卸载前按 [Benny 说明](./automations/benny/README.md) 停用。
 
 ## 许可
 

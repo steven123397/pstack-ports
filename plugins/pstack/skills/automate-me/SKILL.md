@@ -1,19 +1,19 @@
 ---
 name: automate-me
-description: "适用于「automate me」「创建/更新/刷新我的 -mode skill」「把我的工作习惯和偏好沉淀成一个 skill」，或希望代理按用户的个人风格干活。通过 create-skill 和 unslop 起草或修订个人专属 -mode skill，并按需从近期对话记录里挖掘新鲜证据。"
+description: "适用于「automate me」「创建/更新/刷新我的 -mode skill」「把我的工作习惯和偏好沉淀成一个 skill」，或希望代理按用户的个人风格干活。通过 skill-creator 和 unslop 起草或修订个人专属 -mode skill，并按需从近期对话记录里挖掘新鲜证据。"
 ---
 
 # Automate me
 
 一套把用户日常工作习惯固化成代理可执行 `skill` 的引导流程。最终产物是一个为他量身定制的 `-mode` `skill`（例如 `jay-mode`、`priya-mode`）。
 
-本 `skill` 串联编排三件事：内置的历史挖掘步骤（见第 1 步）、Cursor 内置的 `create-skill`（负责编写）和 **unslop** `skill`（负责行文纪律）。它负责排好先后顺序，不是替代它们。
+本 `skill` 串联编排三件事：内置的历史挖掘步骤（见第 1 步）、Codex 的 `skill-creator`（负责编写）和 **unslop** `skill`（负责行文纪律）。它负责排好先后顺序，不是替代它们。
 
 ## 执行流程
 
 ### 0. 检查是否已有个人 `-mode` `skill`
 
-递归查找 `.cursor/skills/**/*-mode/SKILL.md` 和 `~/.cursor/skills/*-mode/SKILL.md` 里匹配该用户代号的文件。注意 `-mode` `skill` 可能放在个人分类子目录下（`.cursor/skills/<handle>/`），不一定在顶层。如果已经存在，用 `AskQuestion` 确认意图（除非用户已经明确说过「更新我的 `skill`」之类的话）：
+递归查找 `.agents/skills/**/*-mode/SKILL.md` 和 `~/.agents/skills/*-mode/SKILL.md` 里匹配该用户代号的文件。注意 `-mode` `skill` 可能放在个人分类子目录下（`.agents/skills/<handle>/`），不一定在顶层。如果已经存在，向用户确认意图（除非用户已经明确说过「更新我的 `skill`」之类的话）：
 
 - 更新现有 `skill`（再次运行时的默认选项）
 - 从零重写（极少见，动手前先问明原因）
@@ -25,9 +25,9 @@ description: "适用于「automate me」「创建/更新/刷新我的 -mode skil
 
 ### 1. 挖掘近期历史记录
 
-扇出前先定位当前活跃工作区的 transcript 目录。系统提示词里写明了该工作区的 `agent-transcripts/` 路径，只使用这个路径，绝不要用通配符横扫 `~/.cursor/projects/*/`，那样会越过工作区边界读到无关项目的私密对话。
+通过 Codex 按当前项目和时间范围筛选线程。没有历史读取能力时，仅用用户提供的记录和访谈，注明样本范围。
 
-在这个范围内盘点近期代理对话里的反复模式。把历史切成几段（例如过去 2 到 4 周切成 3 段，保证每段料够足），派多个并行子代理分片挖掘。按 **poteto-mode** `skill` 的 Subagents 章节，为每个子代理选定匹配的推理档位。每个分片子代理读取父会话给出的工作区限定路径下的 transcript，专门搜寻下面六类信号，交回带证据指针的简短结构化清单：
+在这个范围内盘点近期代理对话里的反复模式。把历史切成几段（例如过去 2 到 4 周切成 3 段，保证每段料够足），派多个并行子代理分片挖掘。按 **poteto-mode** `skill` 的 Subagents 章节，为每个子代理选定匹配的推理档位。每个分片子代理读取父会话给出的项目会话片段，专门搜寻下面六类信号，交回带证据指针的简短结构化清单：
 
 - 回复偏好（篇幅、语气、格式，以及「说人话」这类纠偏）
 - 委派习惯（子代理用法、模型偏好、专属工作流、并行程度）
@@ -40,7 +40,7 @@ description: "适用于「automate me」「创建/更新/刷新我的 -mode skil
 
 ### 2. 直接向用户提问
 
-翻历史会漏掉最近没碰巧聊到的意图。使用 `AskQuestion` 工具（结构化多选），别让用户从零敲大段文字。
+翻历史会漏掉最近没碰巧聊到的意图。使用可用的提问工具（结构化多选），别让用户从零敲大段文字。
 
 题型安排：每次一两道题，每题 4 到 6 个选项，分类题开启 `allow_multiple: true`。先宽后窄，先问大方向（「哪几块最在意？」），再顺着选中的方向追问具体选项。结构化提问结束后，补一个开放问题兜底选项里漏掉的偏好。
 
@@ -63,23 +63,23 @@ description: "适用于「automate me」「创建/更新/刷新我的 -mode skil
 
 ### 4. 起草 `skill`
 
-调用 Cursor 内置的 `create-skill` `skill` 来编写。落位与格式规范：
+调用 Codex 的 `skill-creator` `skill` 来编写。落位与格式规范：
 
-- 路径：保留现有 `-mode` `skill` 所在的分类目录。如果是新建，仓库里已有该用户的个人分类目录时放在 `.cursor/skills/<handle>/<handle>-mode/SKILL.md`；否则默认放项目内的 `.cursor/skills/<handle>-mode/SKILL.md`（若用户偏好个人全局 `skill`，放 `~/.cursor/skills/<handle>-mode/`）。
+- 路径：保留现有 `-mode` `skill` 所在的分类目录。如果是新建，仓库里已有该用户的个人分类目录时放在 `.agents/skills/<handle>/<handle>-mode/SKILL.md`；否则默认放项目内的 `.agents/skills/<handle>-mode/SKILL.md`（若用户偏好个人全局 `skill`，放 `~/.agents/skills/<handle>-mode/`）。
 - 代号（Handle）：用户的名字或他选定的标识。
 - Frontmatter `description`：触发词绑定他的名字、`/<handle>-mode` 和「按我的风格干活」，别绑定「写代码」「审 PR」这类泛词。
-- Frontmatter 格式：遵守 `create-skill` 的 YAML 规范，保持 `description` 为单个 YAML 标量；含标点或需要换行时加引号，或使用 `description: >-` 搭配缩进续行。
-- Frontmatter 默认加 `disable-model-invocation: true`。只有当用户明确要求自己的模式在每一轮对话都自动生效时才去掉。
+- Frontmatter 格式：遵守 `skill-creator` 的 YAML 规范，保持 `description` 为单个 YAML 标量；含标点或需要换行时加引号，或使用 `description: >-` 搭配缩进续行。
+- 默认在同目录的 `agents/openai.yaml` 中设置 `policy.allow_implicit_invocation: false`（嵌套 YAML）。用户希望自动触发时改为 true。
 
 ### 5. 打磨行文
 
-逐行过一遍 **unslop** `skill` 和 `create-skill` 的写作指南。
+逐行过一遍 **unslop** `skill` 和 `skill-creator` 的写作指南。
 
 把草稿给用户看，收反馈，做好迭代几轮的准备。大刀阔斧砍冗余。一个 `-mode` `skill` 不是大部头操作手册。
 
 ### 6. 合入落地
 
-从 `main` 拉一个 `worktree` 干活，提交并开 PR，绝不直接推 `main`。
+项目级技能从主干拉工作树，按授权提交和开 PR。个人技能只更新用户目录。
 
 ## 护栏
 
@@ -92,11 +92,11 @@ description: "适用于「automate me」「创建/更新/刷新我的 -mode skil
 
 ## 效果评估
 
-`-mode` `skill` 是高度主观的产物，套用 `create-skill` 那套测试/迭代基准循环意义不大。直接和用户对体感：读着像不像他自己的习惯？有没有漏掉什么？对上眼就合入。
+`-mode` `skill` 是高度主观的产物，套用 `skill-creator` 那套测试/迭代基准循环意义不大。直接和用户对体感：读着像不像他自己的习惯？有没有漏掉什么？对上眼就合入。
 
 只有实际用下来发现触发准确率真有问题时，再跑一轮 `description` 优化循环。
 
 ## 何时不要用本 `skill`
 
-- 用户想做的是某个具体任务型 `skill`（不是个人工作习惯），直接单独用 `create-skill`，不需要挖历史。
+- 用户想做的是某个具体任务型 `skill`（不是个人工作习惯），直接单独用 `skill-creator`，不需要挖历史。
 - 用户只想固化某一条很窄的流程（比如「我怎么写 commit 信息」），那是个普通 `skill`，不是 `-mode` `skill`。
