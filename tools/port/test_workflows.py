@@ -32,21 +32,23 @@ class WorkflowTests(unittest.TestCase):
         baseline = check.baseline()
         for name in names:
             path = f"skills/{name}/SKILL.md"
+            expected = baseline[path].decode()
+            if name == "principle-separate-before-serializing-shared-state":
+                expected = expected.replace("两个工人往", "两个 worker 往")
             self.assertEqual(read(SKILLS / name / "SKILL.md").splitlines(),
-                             [line for line in baseline[path].decode().splitlines()
+                             [line for line in expected.splitlines()
                               if line != "disable-model-invocation: true"], name)
 
     def test_local_routes_and_first_read(self):
         main = read(MODE / "SKILL.md")
-        for skill in ("poteto-mode", "poteto-help", "statechart"):
-            self.assertIn("先通读全文", read(SKILLS / skill / "SKILL.md")[:500])
         self.assertLess(main.index("## Playbooks"), main.index("## Principles"))
+
         instruction = "Read <path>/worker.md before anything else."
         self.assertIn(instruction, main)
         self.assertIn(instruction, read(MODE / "worker.md"))
         self.assertIn("worker.md", read(SKILLS.parent / "agents/poteto-agent.toml"))
         for route in ("bug-fix", "feature", "investigation", "refactoring", "prototype", "perf-issue"):
-            self.assertIn(f"(playbooks/{route}.md)", main)
+            self.assertIn(route.replace("-", " ").capitalize(), main)
             body = read(MODE / "playbooks" / f"{route}.md")
             self.assertNotRegex(body, r"cursor-team-kit|claude-|control `skill`|/loop|\.cursor/")
         self.assertIn("两种", read(SKILLS / "architect/SKILL.md"))

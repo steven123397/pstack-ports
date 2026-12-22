@@ -27,7 +27,7 @@ description: "当现有 playbook 都不贴合手头任务时，现场设计一�
 
 - 开干之前先把验证 `harness` 搭起来，并从改动前的状态抓好基线，让后续每次检查都能直接呈现「旧值 vs 新值」。
 - 碰到不可逆的架构决策，调用 **architect** `skill`（它内部会跑 **arena**）。对于形态已经很具体的机械活，跳过这步。对已经拍板的设计再跑第二轮 `arena` 属于过度设计（参见 **laziness-protocol** `principle` `skill`）。
-- 决定哪些环节需要扇出。只在天然解耦的接缝处并行，给每个工人独立的 `worktree` 或分支（参见 **separate-before-serializing-shared-state** `principle` `skill`），别过度扇出。按 **poteto-mode** `skill` 的 Subagents 章节，为每个子代理选定匹配的推理档位。
+- 决定哪些环节需要扇出。只在天然解耦的接缝处并行，给每个 worker 独立的 `worktree` 或分支（参见 **separate-before-serializing-shared-state** `principle` `skill`），别过度扇出。按 **poteto-mode** `skill` 的 Subagents 章节，为每个子代理选定匹配的推理档位。
 - 把设计好的阶段清单明确写下来。这份清单就是给人审的。
 
 接着按设计执行。把具体步骤作为待办项插在 Phase C 和 Phase D 之间。每一步都在 Phase C 的实验循环纪律下执行，同时把 Phase D 的日志记录织进每一步里，每落一步就记一行，绝不要攒到最后再补整份记录。
@@ -37,7 +37,7 @@ description: "当现有 playbook 都不贴合手头任务时，现场设计一�
 每个单元都是一次独立实验。先写明假设，做最小改动，在真实产物上拿完成判定实测，往前推进了就保留，没推进就回退。贯彻 **sequence-verifiable-units** `principle` `skill`，每做完一个单元就立刻验证，再开下一个，绝不攒到最后一起验。
 
 - 验证必须直接检查真实产物，绝不轻信口头自报。如果某件事通过得太轻松，先怀疑你的观测手段，再怀疑被测系统。
-- 委派出去的活要配一位裁判。如果工人钻了卡点的空子，重置进度并加固契约；如果卡点本身写错了，单开一次改动修好卡点，别绕路躲过去。
+- 委派出去的活要配一位裁判。如果 worker 钻了卡点的空子，重置进度并加固契约；如果卡点本身写错了，单开一次改动修好卡点，别绕路躲过去。
 - 判定结论只能是 `VERIFIED`、`NOT VERIFIED` 或 `INCONCLUSIVE`。`INCONCLUSIVE` 不算通过，别把负面结果藏起来。
 
 ## Phase D：维护审计轨迹

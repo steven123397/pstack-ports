@@ -165,6 +165,9 @@ def audit(old, current):
     for item in findings(current):
         path, _, _, key, text = item
         signature = targets.get(path, path), key, text
+        # A terminology-only edit does not introduce a new platform reference.
+        if not known[signature] and signature[0] == "docs/harness/claude-code.md":
+            signature = signature[0], key, text.replace(" worker ", "工人")
         if known[signature]:
             known[signature] -= 1
             inherited.append(item)

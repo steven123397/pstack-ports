@@ -37,7 +37,7 @@
 - `/interrogate 审一下整个分支，带着怀疑的眼光看。先别改代码。除非是真 bug 或行为回归，不要报吹毛求疵的小毛病。`（交回报告后顺便把 Dropped 列表也看一眼。）
 - `/no-prose <目录或仓库>` 审计面向代理的 Markdown 文档，把可强制执行的规则编码成代码与 lint，剩余文本按盲测消融删减。
 - `/create-formal-verification-skill 证明 <模块> 在 <步骤> 交错或重试时始终满足 <属性>。`（该代码后续合并或重构后补跑 `/maintain-formal-verification-skill`。）
-- `/swarm 用各自的检查脚本把 <目录> 下面每个包都验一遍。一包一个工人，汇总成一份报告。`
+- `/swarm 用各自的检查脚本把 <目录> 下面每个包都验一遍。一包一个 worker，汇总成一份报告。`
 - `/poteto-mode 开一个 PR。整理成小步有序的 commit，描述里带上实跑证据。`
 - `/poteto-mode 盯着这个 PR，把它跑绿。`（只问现状时改说：`/poteto-mode 看看 PR <编号>，还有什么没清的吗？`）
 - `/poteto-mode 把这叠 PR 合入主干。`

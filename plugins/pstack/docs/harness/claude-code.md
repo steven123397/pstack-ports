@@ -21,9 +21,9 @@
 | `poteto-agent` 文件里的 `model:` 行 | 里面写的是 Cursor 模型 `slug`。每次调 `Agent` 派生 `pstack:poteto-agent` 时，都按「模型映射」表显式传 `model` 和 `effort`，防止那个 Cursor `slug` 传到 API。 |
 | `readonly: true` | `subagent_type: "Explore"`。注意它仍保留 `Bash`，所以 `brief` 里也要写明「不要编辑文件」，事后检查 `git status`。 |
 | `readonly: false` | `general-purpose`，会保留主会话的 MCP 服务器。 |
-| `environment: "cloud"` | `isolation: "worktree"`，并在 `brief` 里写明工人要切出的分支或 commit。 |
+| `environment: "cloud"` | `isolation: "worktree"`，并在 `brief` 里写明 worker 要切出的分支或 commit。 |
 | `environment: "local"` | 省略。 |
-| `cloud_base_branch: <b>` | 在 `brief` 里指示工人先切出 `<b>`。 |
+| `cloud_base_branch: <b>` | 在 `brief` 里指示 worker 先切出 `<b>`。 |
 | `run_in_background: true` | 省略。子代理默认在后台运行，完成后会自动通知。 |
 | `resume` | 新起一个代理，把前一次的结果贴进它的 `brief`。 |
 | `file_attachments` | 在 `brief` 里列出文件路径。 |

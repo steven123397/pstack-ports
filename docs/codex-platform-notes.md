@@ -1,5 +1,11 @@
 # Codex 中文移植记录
 
+## P4 本地派发
+
+本地模式在原技能中说明派发差异。Swarm 保留原版的证据、重试和缺口判定。Arena 缺少异厂商裁判时由主会话选基底。Interrogate 使用带未提交改动的副本。
+
+[工作树脚本](../plugins/pstack/skills/poteto-mode/scripts/isolate.py)的四项测试覆盖同基线写入隔离、指定范围的快照、无效输入和后续批次基线漂移。快照在本地 Git 对象库写入内容，保留创建的工作树供复查。真实模型并发、跨厂商评分和 P2 中的偶发并发阻塞仍待实测。
+
 ## P3 本地工作流
 
 Windows，codex-cli 0.178.0，Node 24.15.0，Bun 1.4.4，Java 17，TLC 1.7.4。测试依赖和运行产物位于仓库之外。复验命令见[维护工具](../tools/port/README.md)。
@@ -23,7 +29,7 @@ Windows，codex-cli 0.178.0，Python 3.11，隔离 CODEX_HOME。按[官方角色
 
 Windows，codex-cli 0.178.0，独立 CODEX_HOME。以下记录针对 codex 分支的 P1 插件。后面的基线章节记录移植前的实验。
 
-- GitHub 市场以 `--ref codex` 安装，首个验收快照为 `b42dd28`。市场名 `pstack-ports`，插件名 `pstack`。插件内保留便携清单和兼容清单，安装范围仅限 `plugins/pstack/`。技能引用的指南、脚本、worker.md、24 条原则和许可证随包。Benny 保留在原相对位置，未启用自动化。
+- GitHub 市场以 `--ref codex` 安装，首个验收快照为 `b42dd28`。市场名 `pstack-ports`，插件名 `pstack`。插件内保留便携清单和兼容清单，安装范围仅限 `plugins/pstack/`。技能引用的指南、脚本、`worker.md`、24 条原则和许可证随包。Benny 保留在原相对位置，未启用自动化。
 - 本地缓存 701 个文件与源目录逐字节一致，无 Git 元数据、node_modules 或日志。远程安装同为 701 个文件。脚本目录没有 CRLF 或混合换行。本地移除插件后版本缓存消失，市场可移除。临时目录下 CLI 的 PATH 别名警告未影响测试。
 - 本地与远程实测 App Server 的 skills/list 均返回 60 个启用技能，零加载错误。用回环模拟提供方检查本地 CLI 请求和远程安装后的 App Server turn/start。普通输入仅发现 pstack:setup-pstack，显式选择 pstack:poteto-mode 才注入正文。未调用线上模型，未在日常桌面配置中安装插件。
 - 尚待 GUI 验收市场选择、技能选择器和更新后刷新。角色注册与工作流执行分别在 P2、P3 验证。
@@ -33,7 +39,7 @@ Windows，codex-cli 0.178.0，独立 CODEX_HOME。以下记录针对 codex 分�
 记录 App 版本、市场提交和测试前的安装状态。使用独立测试配置，保留原有市场与插件。
 
 - [ ] 在插件页确认市场指向本仓库的 `codex` 分支，检查插件名称、图标与版本，安装后确认已启用。
-- [ ] 新建普通对话检查没有自动加载 poteto-mode。另开对话，从技能选择器选择 `$pstack:poteto-mode`，仅询问首条铁律和 worker.md 的相对位置，不执行开发任务。对照安装包原文核实。界面行为与上面的请求注入证据分开记录。
+- [ ] 新建普通对话检查没有自动加载 poteto-mode。另开对话，从技能选择器选择 `$pstack:poteto-mode`，仅询问首条铁律和 `worker.md` 的相对位置，不执行开发任务。对照安装包原文核实。界面行为与上面的请求注入证据分开记录。
 - [ ] 从旧版本更新至包含可见变更的提交，检查插件详情和新会话的技能选择器是否刷新、是否重复出现。记录是否需要重启。
 - [ ] 卸载测试插件，新会话中确认选择器已移除对应技能，清理本次添加的测试市场。
 
@@ -87,7 +93,7 @@ codex plugin add psprobe@pslocal --json
 ### 技能
 
 1. 复制 codex 工作树的 skills 到临时市场，加入兼容清单 .codex-plugin/plugin.json。对带有 disable-model-invocation 的 59 个技能分别生成 agents/openai.yaml，配置 policy.allow_implicit_invocation 为 false。setup-pstack 保持默认。打包时取干净的受版本控制文件，避免夹带 statechart 下本地安装的 node_modules，长路径在 Windows 复制时可能失败。
-2. 安装后调用 app-server 的 skills/list 强制刷新。60 个技能全部启用，零加载错误。首轮技能目录只列出 pstack:setup-pstack。通过 turn/start 传入列表返回的 pstack:poteto-mode 名称与路径，模型请求中出现正文的「铁律」段落。缓存中找到同级 worker.md 和相邻的 24 个原则入口。
+2. 安装后调用 app-server 的 skills/list 强制刷新。60 个技能全部启用，零加载错误。首轮技能目录只列出 pstack:setup-pstack。通过 turn/start 传入列表返回的 pstack:poteto-mode 名称与路径，模型请求中出现正文的「铁律」段落。缓存中找到同级 `worker.md` 和相邻的 24 个原则入口。
 3. 用两个最小技能对照。普通请求只列出允许隐式调用的技能。codex exec 传入字面量 `$psprobe:example` 注入了隐藏技能正文，`$example` 未注入。文档示例优先使用带插件名的全称，PowerShell 中用单引号避免变量展开。
 
 ### 代理
@@ -112,7 +118,7 @@ codex plugin add psprobe@pslocal --json
 | --- | --- |
 | 60 个技能 | 59 个显式调用技能设置 agents/openai.yaml 的 policy.allow_implicit_invocation 为 false，保留 setup-pstack 例外。测试普通对话、显式调用和内部文件引用 |
 | setup-pstack 和两个代理 | 检验插件能否直接注册角色，必要时测试项目级 .codex/agents。保留本地验证与形式化验证技能引导 |
-| poteto-mode | 验证 worker.md 首读、完整技能与 24 条原则的按需读取、角色复用条件、结果回收 |
+| poteto-mode | 验证 `worker.md` 首读、完整技能与 24 条原则的按需读取、角色复用条件、结果回收 |
 | arena、swarm、interrogate | 实测独立上下文、隔离输出、并发限制和失败回收。异厂商裁判不可用时，单独记录是否改用独立同模型裁判，待定 |
 | 22 个 playbooks | 检查 /loop、事件唤醒、交接和退出条件。autopilot-stack 在验证通过后不得自行合并 |
 | recall、reflect、automate-me、Benny | 区分本地历史、定时任务、外部连接和云端权限。Benny 继续作为可选组件，避免自动启用 |

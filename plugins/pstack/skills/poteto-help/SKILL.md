@@ -5,7 +5,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 # Poteto help
 
-**先通读全文。** 宿主可能只注入开头。按本技能的实际路径读取完整 `SKILL.md` 直到文件末尾，必要时分段读取。无法读全时报告缺口并暂停依赖缺失内容的步骤。
+若正文被截断，从本技能的 `SKILL.md` 读完余下内容。
 
 直接回答用户关于 `pstack` 的问题，给对方一条现成能发的 `prompt`，并附上答案出处对应的文件链接。遇到咨询类问题时不要直接替用户开工：用户问的是怎么用，而跑一轮 `pstack` 要消耗实打实的 token，应该把决定权和 `prompt` 交回给用户自己发。
 
@@ -25,7 +25,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 检查会影响回答的本地状态，且只在确实影响结论时才提：
 
-- 检查当前会话是否加载了 poteto-agent 和 comment-sicko，确认项目受信任、作用域正确。默认继承父会话，不凭模型配置缺失判断安装状态。
+- 角色或模型问题先查 `$pstack:setup-pstack` 的配置。
 - 项目里没有 `verify-*` skill 或其他应用测试 `harness`，说明代理没有脚本化驱动应用的手段。当问题涉及证明改动生效时，提一下 `/create-verification-skill`。
 - 项目里没有形式化验证 `skill`，说明超出单测覆盖范围的属性还没验证手段。当问题涉及并发竞争、不变量或单测极难撞到的边界时，提一下 `/create-formal-verification-skill`。如果项目里已经有形式化验证 `skill`，且它覆盖的代码在上次同步记录的 commit 之后发生过变更，当问题碰到这块代码时提醒跑 `/maintain-formal-verification-skill`。
 
@@ -42,7 +42,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 装上插件后，在你主动调用之前不会改变任何行为。只有 `/setup-pstack` 会根据用户的自然语言自动加载。完整说明见 [README](../../README.md) 和 [指南第 1 篇](../../docs/guide/01-setup.md)。可以顺手帮用户把第一条 `prompt` 组织好，写法参考 [`references/prompting.md`](references/prompting.md)。
 
-如果用户担心成本，说明开销主要在子代理和评审团。按需选用可用的低成本模型或较低推理档位。在工作流允许范围内调整人数，保留规定的独立评审和最低席位。
+如果用户担心成本，说明开销主要在子代理和评审团。可减少不必要的并行任务，或给角色选更便宜的可用模型。
 
 更新插件后，按 [安装与配置](../../docs/guide/01-setup.md) 同步角色，已手动修改的文件需要单独核对。
 
@@ -50,7 +50,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 `/poteto-mode` 会把任务匹配到一个 `playbook`，把步骤原样抄进待办清单，跑到对应步骤时自动调起其他 `skill`。好 `prompt` 只写清目标和验收标准，不手列一串 `skill`（人手排顺序反而容易打乱或漏步）。帮用户措辞前先读 [`references/prompting.md`](references/prompting.md)，更多示例看 [指南第 2 篇](../../docs/guide/02-poteto-mode.md)。
 
-在新会话显式输入 `$pstack:poteto-mode`。长对话切换目标时写清「新任务」并重新匹配 playbook。主会话负责流程，委派实现时指定 `poteto-agent`，传入当前安装版本的 worker.md 和 SKILL.md 绝对路径。
+在新会话显式输入 `$pstack:poteto-mode`。切换目标时写清「新任务」，重新匹配 playbook。
 
 ## 按场景挑选 `skill`
 
@@ -71,7 +71,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 | 查一个小 `diff` 可能会把外部哪里搞坏，并实跑证明安全 | [`/blast-radius`](../blast-radius/SKILL.md) |
 | 写跨函数边界代码前先把类型和模块形状定好 | [`/architect`](../architect/SKILL.md) |
 | 拿同一份 `brief` 并行跑几套方案，再取长补短合成最优版 | [`/arena`](../arena/SKILL.md) |
-| 用云端代理并行跑分片检查或赛马，收一份汇总报告 | [`/swarm`](../swarm/SKILL.md) |
+| 让多个 worker 分片检查或赛马，收一份汇总报告 | [`/swarm`](../swarm/SKILL.md) |
 | 让不同模型对抗审查一份 `diff`，试着把它跑崩 | [`/interrogate`](../interrogate/SKILL.md) |
 | 本地有便宜单测时，先写必挂测试再修 bug | [`/tdd`](../tdd/SKILL.md) |
 | 改 `.ts` 或 `.tsx` 代码时套用 TypeScript 类型规范 | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
@@ -100,7 +100,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 容易混淆的几组对照：
 
 - `/how` 讲代码现在怎么跑，`/why` 讲当初为什么这么写，`/teach` 跑其中一个或两个再给你讲透。
-- `/arena` 让所有工人拿同一份 `brief` 比拼，选基底再嫁接优点；`/swarm` 拆片覆盖或赛马，汇总成一份报告。
+- `/arena` 让所有 worker 拿同一份 `brief` 比拼，选基底再嫁接优点；`/swarm` 拆片覆盖或赛马，汇总成一份报告。
 - `/interrogate` 审的是当前 `diff` 本身；`/blast-radius` 查的是 `diff` 之外可能被波及的地方，并实跑证明安全前提。
 - `/recall` 跨近期多次对话拼上下文；`/ketchup` 只覆盖当前对话自你上一条消息以来的变化；接手某一场具体对话或分支走 `Session pickup` playbook。
 - `/figure-it-out` 用来定制单次严谨长跑；`Autonomous run` playbook 负责把单个任务盯死完成条件一路跑完。
@@ -138,7 +138,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 | 改完模型配置没生效 | 在新会话检查角色是否已加载、项目是否受信任、有无同名覆盖以及模型是否可用。 |
 | 花费的 token 比预期多 | 看上文「完成安装与初始配置」里的成本控制段落。 |
 | 某个 `skill` 没自己触发加载 | 只有 `/setup-pstack` 会靠自然语言自动加载；其他 `skill` 都要手动敲命令或由 `/poteto-mode` 按需拉起，且它不会全量调用。 |
-| 多个并行代理互相覆盖文件 | 给每个代理单开独立 `worktree`，或直接派成各自独占虚拟机的云端代理。 |
+| 多个并行代理互相覆盖文件 | 每位写入者使用独立工作树或输出目录，核对真实路径与基线。工作树不能隔离系统资源。 |
 | 过夜循环忙活了一晚啥也没做完 | 持续任务需要一个能判通过/失败的硬条件，不能给时长。详见 [指南第 7 篇](../../docs/guide/07-overnight.md)。 |
 | 代理看编译变绿就宣布完工 | 直接要真实命令输出、应用操作流、落库实值或 profile，这就是 `Prove It Works` 原则。 |
 

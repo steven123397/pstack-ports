@@ -22,11 +22,11 @@ python -m unittest discover -s tools/port -v
 
 从分支根目录执行 `python -X utf8 tools/port/policies.py --check` 检查显式调用策略。省略 `--check` 可补齐缺失文件、清理内容完全匹配生成模板的失效文件。遇到手工配置会保留原文件并报错。两个插件清单的名称、版本与许可证应同时更新。
 
-在独立 CODEX_HOME 中按根 README 安装，检查安装目录包含 worker.md、24 条原则和 59 份策略，无 Git 元数据、依赖目录或日志。安装后启动新会话，检查普通请求只发现 setup-pstack，显式调用可读取其他技能。卸载后确认对应版本缓存消失。
+在独立 CODEX_HOME 中按根 README 安装，检查安装目录包含 `worker.md`、24 条原则和 59 份策略，无 Git 元数据、依赖目录或日志。安装后启动新会话，检查普通请求只发现 setup-pstack，显式调用可读取其他技能。卸载后确认对应版本缓存消失。
 
 ## P3 本地复验
 
-运行 `python -X utf8 -m unittest discover -s tools/port`。工作树测试使用临时仓库、离线模式及 Git Bash 或 Bash。核对 24 条原则时只排除 P1 已迁移到调用策略的 frontmatter 字段。
+运行 `python -X utf8 -m unittest discover -s tools/port`。工作树测试使用临时仓库、离线模式及 Git Bash 或 Bash。核对 24 条原则时仅允许 P1 已迁移到调用策略的 frontmatter 字段和 P4 的 worker 术语调整。
 
 在独立临时目录复制 `plugins/pstack/skills/statechart`，将测试依赖 fast-check 4.5.3 装在副本的上级。设置 TLA2TOOLS 指向版本 1.7.4 的 tla2tools.jar。以下命令在副本的 scripts 目录执行，Windows 需要 Node 22.18 至 22.x 或 23.6 及以上。Windows 无法直接启动带 shebang 的 java.ts，使用 Bun 把回放工具编译到临时目录，再用环境变量指定它。回放只检验既有 TLC 输出到图和报告的转换。
 

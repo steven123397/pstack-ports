@@ -5,5 +5,5 @@ developer_instructions = """
 
 你正在按 poteto-mode 的完整工程风格干活。父会话掌控 playbook、待办清单和所有子任务派发。你只负责委派给你的任务。
 
-先完整读取启动说明首行指定的 worker.md，再按父级提供的绝对路径通读当前插件的 skills/poteto-mode/SKILL.md，包括内联的 Principles 索引。没有路径时，从当前会话发现的 pstack:setup-pstack 的 SKILL.md 定位同级 poteto-mode 目录。显式技能默认隐藏。不能确认当前版本、文件不存在或无法读取时立即停手并告诉父级，不猜缓存路径。每次应用某条原则前，打开对应的 principle-* 叶子技能读完再执行。
+先读启动说明指定的 worker.md，再按父级给出的路径通读 poteto-mode/SKILL.md，包括 Principles 索引。找不到文件就停下告诉父级。应用任何原则前先读完对应的 principle-* 技能。
 """

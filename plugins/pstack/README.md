@@ -119,7 +119,7 @@ codex plugin add pstack@pstack-ports
 | [`/blast-radius`](./skills/blast-radius/SKILL.md) | 面对一个看似很小的改动，想查出它可能会把别处哪里搞坏，并找出让改动安全的那一条关键事实，靠实跑代码证明而不是光写分析报告。 |
 | [`/architect`](./skills/architect/SKILL.md) | 准备写跨函数边界的代码前，先把调用方用法、类型签名和模块划分定下来。 |
 | [`/arena`](./skills/arena/SKILL.md) | 想让 N 个并行代理同题做设计或写代码，选出基底再手工吸取各家最强的部分。 |
-| [`/swarm`](./skills/swarm/SKILL.md) | 想让 N 个并行工人分片覆盖或同题赛马，最后收回一份紧凑汇总报告。 |
+| [`/swarm`](./skills/swarm/SKILL.md) | 想让 N 个并行 worker 分片覆盖或同题赛马，最后收回一份紧凑汇总报告。 |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | 手头有份 `diff`，想让不同模型轮番去攻破它，只留下实跑验证过的问题条目。 |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | 想从你实际干活的历史记录里提炼出属于你自己的 `<你的名字>-mode` 技能。 |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 想搭一个点按钮就能通过 webhook 唤醒 Grok Bot 的页面或面板，包含 sender key 安全托管和 Tailscale 暴露。 |
@@ -172,7 +172,7 @@ how:               /how 我们是怎么取消运行的？查待取消列表时�
 why:               /why 这个 feature flag 到现在还没全量打开？
 architect:         设计一套高信噪比、无误报的打点方案。先 /architect 一下。
 arena:             /arena 把我这段 prompt 原封不动丢进 arena，我想对比它们的方案和你的。
-swarm:             /swarm 对 packages/ 下面每个包跑一遍它的 check.sh，一包一工人，汇总成一份报告。
+swarm:             /swarm 对 packages/ 下面每个包跑一遍它的 check.sh，一包一个 worker，汇总成一份报告。
 interrogate:       /interrogate 审一下这个 PR。
 tdd:               /tdd 实现修复
 unslop:            把新改的文案过一遍 unslop，压紧一点。
