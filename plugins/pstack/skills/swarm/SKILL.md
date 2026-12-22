@@ -23,7 +23,7 @@ description: "并行扇出 N 个 worker，等它们全部跑完收敛，再汇�
 
 ## Phase B：并行扇出
 
-并行派发 N 个 worker，空位不足时分批。本地模式用独立工作树代替云端写入隔离，可运行 `python "<poteto-mode 目录>/scripts/isolate.py" N --base <SHA>`。需要独立虚拟机时保留云端要求。
+并行派发 N 个 worker，空位不足时分批。并行写入各用独立工作树，可运行 `python "<poteto-mode 目录>/scripts/isolate.py" N --base <SHA>`。
 
 每一份 `brief` 都要自成一体、不依赖外部上下文，包含目标、范围、确切的分片或赛马分支、验证方式，以及汇报格式。汇报状态统一用 `PASS`、`ISSUES` 或 `BLOCKED`，并附证据。能实证缺陷的 worker 必须报 `ISSUES`，而且要把自己能证明的所有问题全列出来，绝不只报第一个。
 

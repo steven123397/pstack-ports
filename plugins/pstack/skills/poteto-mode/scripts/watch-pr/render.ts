@@ -6,7 +6,7 @@ function ciCell(row: T.PrSnapshot): string {
   const was = row.ci.hadPreviousPassingCi ? ", was ✅" : "";
   switch (row.ci.kind) {
     case "ci-clean":
-      return "✅";
+      return row.ci.source === "no-checks" ? "— no checks" : "✅";
     case "ci-pending":
       return `⏳ ${row.ci.pending.length} pending${was}`;
     case "ci-failing":
@@ -147,11 +147,14 @@ export function renderPretty(verdict: T.WatcherVerdict): string {
     case "BLOCKER":
       return `${renderBlocker(verdict.blocker)}\n`;
     case "READY": {
+      const prs = verdict.scope.kind === "single" ? [verdict.scope.pr] : verdict.scope.prs;
+      const missing = prs.filter(pr => pr.kind === "ready-pr" && pr.proof.ci.source === "no-checks");
+      const note = missing.length ? `\nno checks reported for ${missing.map(pr => "#" + pr.context.number).join(", ")}` : "";
       const detail =
         verdict.scope.kind === "single" && verdict.scope.pr.kind === "ready-pr"
           ? `\nmergeStateStatus=${verdict.scope.pr.proof.ci.github.mergeStateStatus}\nreviewDecision=${verdict.scope.pr.proof.gate.reviewDecision}\nisDraft=${verdict.scope.pr.proof.gate.draft === "draft-allowed"}${verdict.scope.pr.proof.gate.draft === "draft-allowed" ? "\nnote=draft allowed (--allow-draft); leave draft \u2014 do not mark ready" : ""}`
           : "";
-      return `READY: no merge conflicts, no unresolved review threads, no failing or pending checks${detail}\n`;
+      return `READY: no merge conflicts, no unresolved review threads, no failing or pending checks${detail}${note}\n`;
     }
     case "COMPLETE":
       return `COMPLETE: queued stack merged (${verdict.queue.length} PR${verdict.queue.length === 1 ? "" : "s"})\n`;

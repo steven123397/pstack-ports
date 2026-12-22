@@ -1,5 +1,24 @@
 # Codex 中文移植记录
 
+## P6 本地 PR 工作流
+
+六份 playbook 共用已有的本地派发和 Git 工作树。单次检查用 `--status-only`，持续监控由 watch-pr 轮询。跨轮任务优先用当前会话的 heartbeat，缺少唤醒机制时留下交接点。Stack 将禁止合入写进恢复记录，Full 保留独立验证和操作者放行。
+
+监视器的检查汇总解析、按 PR 和 head 复查及相关测试改编自 [open-pstack 7e15f0f](https://github.com/ericlitman/open-pstack/tree/7e15f0fd2abed79d0161813eafdce5b42f08a8b9/plugins/pstack/skills/poteto-mode/scripts/watch-pr)，其上游为 0.15.50，沿用 [MIT 许可](../plugins/pstack/LICENSE)。保留本项目的 Bun 依赖缓存和 Windows 入口。GitHub 明确返回没有汇总时标为 `no-checks`，有汇总但读不到记录或分页中断时仍报查询失败。
+
+Windows 上 Bun 1.4.4 的 60 项测试通过，覆盖超时、重试、head 变化后 CI 迟到、原队列重启和停止。严格类型检查和 CLI 帮助通过。未在真实 PR 上评论、推送或合入，未运行真实定时唤醒或验证无人值守接替。
+
+## P5 云端调研归档（暂缓）
+
+本版只在本机执行。云端能力留待独立项目评估，已移除试验脚本。两次实验使用已登录 ChatGPT 的 CLI 0.178.0，从空目录发起 `codex exec --cloud --env asenvcfg_base --skip-git-repo-check --json`。
+
+- 首次实验收到线程 ID、最终回答和结束事件。同一任务的两名子代理能互读临时文件，不能假定子代理各有独立虚拟机。
+- 第二次针对已推送的 codex 分支 `f0fa7d5`。CLI 在收到进度后报 `Cloud stream ended` 并以 1 退出。App 通过 `read_thread` 查原线程，先显示执行中，随后完成。云端报告仓库、HEAD、worker.md 的 Git 对象均匹配，临时文件读写和清理成功，4 项包测试通过，工作树干净。没有推送。
+- 原型用本地回执关联线程、目标 SHA、最终回复和产物，区分 CLI 退出与工程验证。续接只做过模拟。未验证独立 MCP 能否读取原线程、主动通知、取消、双任务隔离及远端推送。后续若重启，优先验证断线后的只读查询。
+- 候选设计参考 [Qoder 的运行中追加指令](https://docs.qoder.com/cloud-agents/api/sessions/events/send)和[事件流恢复](https://docs.qoder.com/cloud-agents/api/sessions/events/overview)。原生子代理与 Cursor 的委派方式可作交互参考。
+
+官方依据见 [CLI 0.175.0 变更](https://github.com/openai/codex/releases/tag/rust-v0.175.0)、[0.178.0 参数](https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/utils/cli/src/cloud_options.rs)。版本变化后重验实际命令和工具定义。
+
 ## P4 本地派发
 
 本地模式在原技能中说明派发差异。Swarm 保留原版的证据、重试和缺口判定。Arena 缺少异厂商裁判时由主会话选基底。Interrogate 使用带未提交改动的副本。
@@ -121,7 +140,7 @@ codex plugin add psprobe@pslocal --json
 | poteto-mode | 验证 `worker.md` 首读、完整技能与 24 条原则的按需读取、角色复用条件、结果回收 |
 | arena、swarm、interrogate | 实测独立上下文、隔离输出、并发限制和失败回收。异厂商裁判不可用时，单独记录是否改用独立同模型裁判，待定 |
 | 22 个 playbooks | 检查 /loop、事件唤醒、交接和退出条件。autopilot-stack 在验证通过后不得自行合并 |
-| recall、reflect、automate-me、Benny | 区分本地历史、定时任务、外部连接和云端权限。Benny 继续作为可选组件，避免自动启用 |
+| recall、reflect、automate-me、Benny | 区分本地历史、定时任务和外部连接权限。Benny 继续作为可选组件，避免自动启用 |
 | 脚本和指南 | 检查 statechart、worktree-audit.sh、日志路径、命令示例和跨技能链接，分别验证 CLI 与 App |
 
 官方参考包括[技能调用策略](https://learn.chatgpt.com/docs/build-skills)、[代理定义与继承](https://learn.chatgpt.com/docs/agent-configuration/subagents)和[自动化运行环境](https://learn.chatgpt.com/docs/automations?surface=app)。文档描述不代表本机已经通过验收。

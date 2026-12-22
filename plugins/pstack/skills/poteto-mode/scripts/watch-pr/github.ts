@@ -353,6 +353,39 @@ function passKey(comment: T.ReviewComment | null): string | null {
   }
   return null;
 }
+export function parseCheckRollupPage(value: unknown): T.RollupPage {
+  const commits = list(
+    at(value, ["data", "repository", "pullRequest", "commits", "nodes"]),
+    "commits.nodes"
+  );
+  if (commits.length === 0)
+    return { kind: "contexts", checks: [], endCursor: null };
+  const commit = record(
+    at(commits[commits.length - 1], ["commit"]),
+    "commit"
+  );
+  if (commit.statusCheckRollup === null) return { kind: "no-rollup" };
+  const contexts = record(
+    at(commit, ["statusCheckRollup", "contexts"]),
+    "contexts"
+  );
+  const checks = list(contexts.nodes, "contexts.nodes")
+    .map(mapRollupNode)
+    .filter((check): check is T.Check => check !== null);
+  const page = record(contexts.pageInfo, "contexts.pageInfo");
+  if (typeof page.hasNextPage !== "boolean")
+    missing("contexts.pageInfo.hasNextPage", page.hasNextPage);
+  const cursor = optionalString(
+    page.endCursor,
+    "contexts.pageInfo.endCursor"
+  );
+  return {
+    kind: "contexts",
+    checks,
+    endCursor: page.hasNextPage && cursor ? cursor : null,
+  };
+}
+
 export function parseReviewThreadPage(value: unknown): T.ReviewThreadPage {
   const reviewThreads = record(
     at(value, ["data", "repository", "pullRequest", "reviewThreads"]),
@@ -548,33 +581,7 @@ export class GhGitHubReader implements T.GitHubReader {
   ): Promise<T.RollupPage> {
     const argv = graphqlArgs(PR_CHECK_ROLLUP_QUERY, context);
     if (after !== null) argv.push("-f", `after=${after}`);
-    const value = await runJson(argv);
-    const commits = list(
-      at(value, ["data", "repository", "pullRequest", "commits", "nodes"]),
-      "commits.nodes"
-    );
-    if (commits.length === 0) return { checks: [], endCursor: null };
-    const commit = record(
-      at(commits[commits.length - 1], ["commit"]),
-      "commit"
-    );
-    if (commit.statusCheckRollup === null)
-      return { checks: [], endCursor: null };
-    const contexts = record(
-      at(commit, ["statusCheckRollup", "contexts"]),
-      "contexts"
-    );
-    const checks = list(contexts.nodes, "contexts.nodes")
-      .map(mapRollupNode)
-      .filter((check): check is T.Check => check !== null);
-    const page = record(contexts.pageInfo, "contexts.pageInfo");
-    if (typeof page.hasNextPage !== "boolean")
-      missing("contexts.pageInfo.hasNextPage", page.hasNextPage);
-    const cursor = optionalString(
-      page.endCursor,
-      "contexts.pageInfo.endCursor"
-    );
-    return { checks, endCursor: page.hasNextPage && cursor ? cursor : null };
+    return parseCheckRollupPage(await runJson(argv));
   }
   async reviewThreadPage(
     context: T.PrContext,
@@ -621,6 +628,10 @@ export async function resolveChecks(
   let after: string | null = null;
   do {
     const page = await reader.checkRollupPage(context, after);
+    if (page.kind === "no-rollup") {
+      if (after !== null) throw new ChecksUnavailable("check rollup changed during pagination");
+      return { source: "no-checks", checks: [] };
+    }
     checks.push(...page.checks);
     after = page.endCursor;
   } while (after !== null);

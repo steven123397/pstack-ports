@@ -1,6 +1,6 @@
 # 睡觉时让它接着干
 
-前面铺垫的一切，最后都是为了换来这一步。一个能自己把活验明白的代理，你才敢把硬骨头丢给它自己跑。让这件事真正稳妥的不是盲目祈祷，而是三样实打实的保障：一个能判真假的完成条件、隔离好的 `worktree` 或云端代理，以及一份早上醒来就能快速复查的决策日志。
+前面铺垫的一切，最后都是为了换来这一步。一个能自己把活验明白的代理，你才敢把硬骨头丢给它自己跑。让这件事真正稳妥的不是盲目祈祷，而是三样实打实的保障：一个能判真假的完成条件、隔离好的 `worktree`，以及一份早上醒来就能快速复查的决策日志。
 
 ![她站在门口挥手道晚安，身后的工厂里机器人们继续运转，其中一台正在 BUILD LOOP ACTIVE 牌子下更新墙上的 DECISION LOG 看板。](./images/overnight.jpg)
 
@@ -23,7 +23,7 @@
 /poteto-mode 我去睡了。从 <base> 拉个新 worktree，把所有调用方迁到新 parser。
 完成标准是旧调用方清零、所有 parser 测试用例通过、旧 API 删干净。
 记好决策日志。提交 commit 前不用问我。
-/loop 直到完成为止。如果跑了几个小时确实卡死在死胡同里，停下来把原因写清楚。
+按 Autonomous run 跑到完成。如果跑了几个小时确实卡死在死胡同里，停下来把原因写清楚。
 ```
 
 拆开看每一行到底换来了什么：
@@ -32,12 +32,12 @@
 - 「完成标准是……」把抽象目标变成了每一轮都能跑出对错的硬检查。
 - 「从 `<base>` 拉个新 worktree」防止它跟你本地正在干的其他活撞车。
 - 「提交 commit 前不用问我」把代理原本会停下来等确认的权限提前放行。
-- `/loop` 是 Cursor 内置的定时唤醒机制，不是 `pstack` 的 `skill`。[Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) 靠它在事件触发或心跳间隔时重新检查完成条件。
+- [Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) 按退出条件推进。跨轮巡检需要可用的本地自动化和保持唤醒的电脑。没有定时唤醒能力时，从检查点接着做。
 - 止损退出条件允许它在遇到真正死路时体面停手并写明卡点，总比它通宵八小时自己偷偷篡改目标强。
 
 因为这是你走开后回来再审的活，`/poteto-mode` 会自动把它交给 [`/figure-it-out`](../../skills/figure-it-out/SKILL.md)，在写代码前先拆好阶段，并把决策日志挂进流程。
 
-如果想中途主动叫停，直接告诉代理暂停，或者说你要下线、要重启 Cursor。[Pause safely playbook](../../skills/poteto-mode/playbooks/pause-safely.md) 会把当前这一步收尾或回退干净，提交一个 WIP checkpoint，并写好恢复说明。下次新开对话，靠 `Session pickup` playbook 读这份说明就能无缝接上。注意说「继续（keep going）」绝不会触发暂停。
+如果想中途主动叫停，直接告诉代理暂停，或者说你要下线、要重启 Codex。[Pause safely playbook](../../skills/poteto-mode/playbooks/pause-safely.md) 会把当前这一步收尾或回退干净，提交一个 WIP checkpoint，并写好恢复说明。下次新开对话，靠 `Session pickup` playbook 读这份说明就能无缝接上。注意说「继续（keep going）」绝不会触发暂停。
 
 ## 循环一整晚到底在干什么
 
@@ -91,18 +91,18 @@ flowchart TD
 /poteto-mode 把所有包都迁到新 store，一直跟到每个包都迁完合入为止，我每天来看两次进度。
 ```
 
-## 并行推进多个 Project
+## 并行推进多个任务
 
-[Cursor Project](https://cursor.com/blog/projects) 给总控代理提供了一条持久主线。总控不亲自写代码，只管指挥子代理；子代理默认跑在云端，哪怕你合上笔记本，活也照样往下推。发给总控的 `prompt` 用 `/poteto-mode` 开头，它派出去的子代理就会自动遵守全套 `playbook`。它启动的每一个代理都会先读 [`worker.md`](../../skills/poteto-mode/worker.md)，因此所有 worker 都会严守启动说明里的验收标准、自行拍板可撤回的决定而不来打扰你，并直接以 ready for review 状态打开 PR。
+用一个 Codex 会话统筹队列，每名主理代理在自己的工作树中开发。把目标、基线和验收标准写进 brief，代理先读 [worker.md](../../skills/poteto-mode/worker.md)。
 
 几条好用的实战习惯：
 
-- 按大块工作拆开建 Project（比如一个新功能、一次迁移、一轮性能优化、一轮技术债清理），多个 Project 并排推进。
-- 把相关对话（包括已经结束的历史对话）拖进同一个 Project，它们会直接变成里面所有代理的共享背景。
+- 按大块工作拆分任务（比如一个新功能、一次迁移、一轮性能优化），按本机容量分批推进。
+- 将相关决策和证据写入任务日志，方便接替者找回上下文。
 - 每个 PR 合入前都过一遍验证 `swarm`，让 `Autopilot-stack` 或 `Autopilot-full` 扛着整条队列跑。
 - 让总控拿出有真实数据撑腰的计划，碰到拿不准的问题先做原型验证，别动不动跑来问你。
 
-一条 `prompt` 就能把整个 Project 从前期摸底一路推到落地执行：
+一条 `prompt` 就能把整项任务 从前期摸底一路推到落地执行：
 
 ```text
 /poteto-mode 重构这个仓库，让它的架构对 agent 更友好。对着历史 commit 和评审评论跑 /correct 和 /architect，找出代理在这里最常犯的错误。用 /recall 找回旧对话里的上下文。有开放问题自己做原型验证，别问我。拿出一份有真实数据支撑的计划。我批了之后再决定走 autopilot-stack 还是 autopilot-full，到时候问我选哪个。
@@ -117,6 +117,6 @@ flowchart TD
 
 `pstack` 把这套机制打包成了一套默认休眠的 [Benny 自动化包](../../automations/benny/README.md)，专门处理 Slack 上的问题反馈。一条自动化负责分诊反馈，另一条负责复现确认的 bug 并视情况准备一份小改动草案。把代理指向里面的 [`FOR_AGENTS.md`](../../automations/benny/FOR_AGENTS.md) 并告诉它目标仓库名就能配起来。
 
-**避坑提醒：** 时长不是完成条件。「在这件事上干 4 个小时」没给代理任何能验真假的靶子，你睡醒后只会得到四小时的忙碌痕迹，而不是结果。给 `/loop` 的必须是能明确判「通过」或「未通过」的条件。
+**避坑提醒：** 时长不是完成条件。「在这件事上干 4 个小时」没给代理任何能验真假的靶子，你睡醒后只会得到四小时的忙碌痕迹，而不是结果。每轮都要有能明确判「通过」或「未通过」的条件。
 
 下一篇：[用 `principle` 名称中途纠偏](./08-principles.md)。

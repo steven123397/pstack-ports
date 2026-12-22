@@ -44,7 +44,7 @@
 
 ## 挂机离开与回来复盘
 
-- `/poteto-mode 我去睡了。从 <base> 拉个新 worktree 完成 <目标>。完成标准是 <检查项>。记好决策日志。提交 commit 前不用问我。/loop 直到完成为止。如果跑了几个小时确实卡死了，停下来把原因写清楚。`
+- `/poteto-mode 我去睡了。从 <base> 拉个新 worktree 完成 <目标>。完成标准是 <检查项>。记好决策日志。提交 commit 前不用问我。按 Autonomous run 跑到完成。如果跑了几个小时确实卡死了，停下来把原因写清楚。`
 - `/show-me-your-work 给我过一遍你昨晚干了什么。`（回来后先看末尾的 Attention 一节。）
 - `/ketchup`：快速同步自你上一条消息以来这场对话发生了什么，并列齐所有等你拍板的事项。
 - `/poteto-mode 这条队列跑 full autopilot，每项彼此独立。`

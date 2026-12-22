@@ -9,6 +9,7 @@ import {
   buildReviewThreads,
   mapRollupNode,
   orderStack,
+  parseCheckRollupPage,
   parseFastCheck,
   parsePullRequest,
   parseReviewThreadPage,
@@ -45,8 +46,8 @@ describe("checks fallback chain", () => {
     const reader = fakeReader({
       fastPath: { kind: "unusable", exitCode: 8, stderr: "" },
       rollupPages: [
-        { checks: [passingCheck("first")], endCursor: "next" },
-        { checks: [failedCheck("second")], endCursor: null },
+        { kind: "contexts", checks: [passingCheck("first")], endCursor: "next" },
+        { kind: "contexts", checks: [failedCheck("second")], endCursor: null },
       ],
     });
     const read = await resolveChecks(reader, context);
@@ -62,15 +63,17 @@ describe("checks fallback chain", () => {
   it("falls back when valid fast-path JSON represented an empty list", async () => {
     const reader = fakeReader({
       fastPath: { kind: "checks", checks: [] },
-      rollupPages: [{ checks: [pendingCheck("fallback")], endCursor: null }],
+      rollupPages: [
+        { kind: "contexts", checks: [pendingCheck("fallback")], endCursor: null },
+      ],
     });
-    expect((await resolveChecks(reader, context)).checks[0].name).toBe(
-      "fallback"
-    );
+    expect(
+      (await resolveChecks(reader, context)).checks.map((check) => check.name)
+    ).toEqual(["fallback"]);
     expect(reader.calls).toEqual(["checksFastPath", "checkRollupPage:null"]);
   });
 
-  it("fails closed when both paths are empty", async () => {
+  it("fails closed when the rollup exists with no readable contexts", async () => {
     const reader = fakeReader({
       fastPath: {
         kind: "unusable",
@@ -82,6 +85,25 @@ describe("checks fallback chain", () => {
       ChecksUnavailable
     );
     expect(reader.calls).toEqual(["checksFastPath", "checkRollupPage:null"]);
+  });
+
+  it("distinguishes a missing rollup from a missing commit", () => {
+    const page = (nodes: unknown[]) => parseCheckRollupPage({
+      data: { repository: { pullRequest: { commits: { nodes } } } },
+    });
+    expect(page([{ commit: { statusCheckRollup: null } }])).toEqual({ kind: "no-rollup" });
+    expect(page([])).toEqual({ kind: "contexts", checks: [], endCursor: null });
+  });
+
+  it("does not discard earlier pages if the rollup disappears", async () => {
+    const reader = fakeReader({
+      fastPath: { kind: "checks", checks: [] },
+      rollupPages: [
+        { kind: "contexts", checks: [failedCheck()], endCursor: "next" },
+        { kind: "no-rollup" },
+      ],
+    });
+    await expect(resolveChecks(reader, context)).rejects.toThrow(ChecksUnavailable);
   });
 });
 
