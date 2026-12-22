@@ -59,7 +59,11 @@ def baseline():
                             capture_output=True)
     if result.returncode == 0 and result.stdout.decode().strip() != TREE:
         raise ValueError("Chinese source tree mismatch")
-    records = git("ls-tree", "-rz", BASE).split(b"\0")[:-1]
+    return tree_files(BASE)
+
+
+def tree_files(revision):
+    records = git("ls-tree", "-rz", revision).split(b"\0")[:-1]
     blobs = {}
     for record in records:
         meta, path = record.split(b"\t", 1)
@@ -91,6 +95,39 @@ def group(path):
     if "/scripts/" in path:
         return "script"
     return "other"
+
+
+def anchors(data):
+    result = set()
+    fence = None
+    for line in data.decode("utf-8-sig").splitlines():
+        if line.startswith(("```", "~~~")):
+            if not fence or line.startswith(fence):
+                fence = None if fence else line[:3]
+            continue
+        if not fence and re.match(r"^#{1,6}\s", line):
+            title = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", line.lstrip("#").strip())
+            base = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+            slug = base
+            i = 0
+            while slug in result:
+                i += 1
+                slug = f"{base}-{i}"
+            result.add(slug)
+    return result
+
+
+def upstream_changes(old, new, current):
+    for src in sorted(old.keys() | new.keys()):
+        if old.get(src) == new.get(src):
+            continue
+        target, _ = destination(src)
+        state = "added" if src not in old else "removed" if src not in new else "changed"
+        local = current.get(target)
+        normalize = lambda data: data.replace(b"\r\n", b"\n") if data else data
+        review = (normalize(local) != normalize(old.get(src)) and
+                  normalize(local) != normalize(new.get(src)))
+        yield dict(source=src, target=target, change=state, review=review)
 
 
 def findings(files):
@@ -126,6 +163,11 @@ def findings(files):
                 refs.append((prefix, name + (tail or "/SKILL.md")))
             for base, ref in refs:
                 target = unquote(re.split(r"[?#]", ref)[0])
+                fragment = unquote(ref.partition("#")[2])
+                if fragment and not re.match(r"^(?:[\w+.-]+:|/|~|\$|<)", target):
+                    linked = posixpath.normpath(posixpath.join(base, target)) if target else path
+                    if linked.endswith(".md") and linked in files and fragment not in anchors(files[linked]):
+                        yield path, no, scope, "anchor", ref
                 if not target or re.match(r"^(?:[\w+.-]+:|/|~|\$|<)", target):
                     continue
                 dest = posixpath.normpath(posixpath.join(base, target))
@@ -180,11 +222,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", action="store_true", help="emit all paths as JSON")
     parser.add_argument("--all", action="store_true", help="also list inherited findings")
+    parser.add_argument("--compare", metavar="REV:PATH", help="compare a Chinese Git tree read-only")
     args = parser.parse_args()
     paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").decode().split("\0")
     current = {p: (ROOT / p).read_bytes() for p in paths
                if p and (p == "tools/port/README.md" or not p.startswith("tools/")) and (ROOT / p).is_file()}
-    inventory, issues, inherited = audit(baseline(), current)
+    old = baseline()
+    if args.compare:
+        tree = git("rev-parse", "--verify", "--end-of-options", args.compare).decode().strip()
+        if git("cat-file", "-t", tree).strip() != b"tree":
+            parser.error("Expected a Git tree such as main:pstack-zh")
+        print(json.dumps(list(upstream_changes(old, tree_files(tree), current)), ensure_ascii=False, indent=2))
+        return 0
+    inventory, issues, inherited = audit(old, current)
     if args.inventory:
         keys = ("group", "state", "source", "target", "reason")
         print(json.dumps([dict(zip(keys, row)) for row in inventory], ensure_ascii=False, indent=2))

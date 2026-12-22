@@ -11,7 +11,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 如果用户发的是直接干活的请求（比如「用 pstack 修一下这个 bug」），这就不算帮助提问。此时直接读取 [`poteto-mode`](../poteto-mode/SKILL.md)，按它的流程开工，并顺口提醒一次开 Custom Mode 可以让它每轮常驻。
 
-本文件负责把问题映射到真正掌握细节的 `skill` 和指南页面，具体细节以那些文件为准。引用前先读目标文件，如果本索引和目标文件有出入，以目标文件为准。这里的相对链接指向本地插件目录，用户未必点得开，因此发给用户时附上公开地址：`https://github.com/cursor/plugins/blob/main/pstack/` 拼上对应相对路径。
+按问题定位技能或指南，先读目标文件，以正文为准。给本机用户链接到实际文件，引用已发布版本时使用 Codex 分支上的对应路径。
 
 ## 先摸清用户需要什么
 
@@ -148,7 +148,7 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 
 - [`/automate-me`](../automate-me/SKILL.md) 从你的近期历史记录起草个人专属 mode `skill`，与 `/poteto-mode` 并列使用。
 - 任务结束后跑 [`/reflect`](../reflect/SKILL.md)，把经验教训变成经你批准的 `skill` 改动。
-- `/poteto-mode 给 <某工作流> 写一个 skill` 会跑编写 `skill` 的标准 `playbook`；改完后用 `Eval` playbook 做盲测验证。
+- `$pstack:poteto-mode 给 <某工作流> 写一个 skill` 会跑编写 `skill` 的标准 `playbook`；改完后用 `Eval` playbook 做盲测验证。
 - 发现 `skill` 抽风，单开一个 PR 修它，别夹杂在当前业务功能里改。
 
 以上几项都在 [指南第 9 篇](../../docs/guide/09-make-it-yours.md) 里详细展开。

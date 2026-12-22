@@ -32,7 +32,7 @@ flowchart TD
 你不需要先写一份正经八百的规格说明书。直说哪里坏了、想做成什么样，再顺手带上你已经知道的线索，帮代理省去瞎找的时间就行：
 
 ```text
-/poteto-mode 重试之后用户会收到两条重复通知。先复现，再修复并验证。
+$pstack:poteto-mode 重试之后用户会收到两条重复通知。先复现，再修复并验证。
 ```
 
 这就是一条典型的 `Bug fix` 任务 `prompt`。「先复现」不是客套话，而是硬约束，`playbook` 会严格照办。接下来你会看到待办清单里自动填满 `Bug fix` 的步骤。
@@ -50,7 +50,7 @@ flowchart TD
 一条集齐这五件事的 `prompt` 长这样：
 
 ```text
-/poteto-mode 从昨天发版后 CSV 导出会漏掉最后一行，失败任务 ID 是 4812。先复现再修。完成标准是 6 万行测试数据一行不漏全部导出，把修复前后的行数对比发给我。
+$pstack:poteto-mode 从昨天发版后 CSV 导出会漏掉最后一行，失败任务 ID 是 4812。先复现再修。完成标准是 6 万行测试数据一行不漏全部导出，把修复前后的行数对比发给我。
 ```
 
 有两样东西反而建议先别写进去：
@@ -61,7 +61,7 @@ flowchart TD
 遇到信息很杂的反馈（比如长长的讨论串或描述模糊的 bug），干脆把「复述问题」当成第一步：
 
 ```text
-/poteto-mode 读一下这个讨论串，用大白话复述到底出了什么问题。先别改代码。
+$pstack:poteto-mode 读一下这个讨论串，用大白话复述到底出了什么问题。先别改代码。
 ```
 
 代理要是理解错了，复述时当场就能看出来。这时候纠正它只花一条消息，省得写出一份错的修改再返工。如果只想让它单独复述一遍、不走 `playbook`，直接调用 [`/in-your-own-words`](../../skills/in-your-own-words/SKILL.md)，它会把理解到的目标和核心问题原原本本讲给你听。
@@ -69,7 +69,7 @@ flowchart TD
 拿不准自己写的 `prompt` 问法对不对，发出去之前可以先过一遍 [`/sharpen`](../../skills/sharpen/SKILL.md)：
 
 ```text
-/sharpen 给 v2 配置格式写一份迁移指南。
+$pstack:sharpen 给 v2 配置格式写一份迁移指南。
 ```
 
 代理会先点出四件事：这个领域的顶尖专家会额外做哪些你没提的动作、他们会从哪份最原始的材料看起、会动用什么具体方法和工具，以及除了你和代理之外还有什么客观依据能证明结果是对的。然后它会把你的 `prompt` 重写一遍，挖得更深，但不扩大任务范围。重写后的 `prompt` 还会要求代理：凡是能靠跑实验定下来的分叉，先做原型观察再推荐方案；只有实验定不了的产品或偏好取舍，才留给你拍板。`/sharpen` 本身不会直接开工。你看完改好的 `prompt` 觉得合适，再配上 `/poteto-mode` 发出去就行。
@@ -77,7 +77,7 @@ flowchart TD
 如果连自己想要的东西叫什么名都说不清楚，先拿原话和相关文件跑一遍 [`/reframe`](../../skills/reframe/SKILL.md)：
 
 ```text
-/reframe 设置页里有的字段改完立刻保存，有的要点提交才保存，用户经常丢编辑内容。
+$pstack:reframe 设置页里有的字段改完立刻保存，有的要点提交才保存，用户经常丢编辑内容。
 ```
 
 代理会按对实现的影响大小给出 8 到 12 个专业术语，每个术语标明它对应你原话里的哪一块、附上一个核验过链接的真实项目，并说明学会这个词后能向代理提什么具体要求。它还会从 2 到 3 个用不同名字解决过同类问题的邻近领域借词，并讲清楚类比在什么地方失效。最后用新术语重写你的描述。你可以直接发这份重写稿，或者再拿它过一遍 `/sharpen`。
@@ -87,7 +87,7 @@ flowchart TD
 对话里已经攒够上下文时，后面的指令可以短到只剩几个字，下面这几种都够用：
 
 ```text
-/poteto-mode 就这么办
+$pstack:poteto-mode 就这么办
 ```
 
 ```text
@@ -105,7 +105,7 @@ flowchart TD
 聊久了，对话里满是上一件事的残留上下文。要换话题时，明确点出来：
 
 ```text
-/poteto-mode 新任务。查一下为什么退出登录后缓存条目还在。先别改代码。
+$pstack:poteto-mode 新任务。查一下为什么退出登录后缓存条目还在。先别改代码。
 ```
 
 「新任务」会告诉 `/poteto-mode` 重新匹配 `playbook`，不要顺着上一套流程往下跑；「先别改代码」则会把这次钉在 `Investigation` 上。不加这两句的话，正处在 `Feature` 模式里的代理很容易把你的提问当成下一个开发步骤。
@@ -117,7 +117,7 @@ flowchart TD
 可以这样交代：
 
 ```text
-/poteto-mode 新任务。从 <base> 拉个新 worktree 建分支，把 parser 的改动迁过去。
+$pstack:poteto-mode 新任务。从 <base> 拉个新 worktree 建分支，把 parser 的改动迁过去。
 ```
 
 每个任务独占自己的分支和 `worktree`，彼此才不会踩烂文件。`worktree` 吃磁盘和内存，一台笔记本同时最多开几个。代码类任务里的 [`Opening a PR`](../../skills/poteto-mode/playbooks/opening-a-pr.md) 本身就会主动用 `worktree` 干活，平时你只需要在指定特定 base 分支或目录位置时提一句。
@@ -125,7 +125,7 @@ flowchart TD
 时间久了 `worktree` 会越攒越多。磁盘紧张时问一句：
 
 ```text
-/poteto-mode 什么东西占满了我的磁盘？把能安全清理的 worktree 删一删。
+$pstack:poteto-mode 什么东西占满了我的磁盘？把能安全清理的 worktree 删一删。
 ```
 
 [`Worktree cleanup`](../../skills/poteto-mode/playbooks/worktree-cleanup.md) 会按合入状态、未提交改动以及近期还有哪些对话碰过它来逐一归类。证据确凿能清的才删，手里还攥着未提交改动的会停下来等你拍板。
@@ -135,7 +135,7 @@ flowchart TD
 人要离开时，把完成标准交代清楚就能走：
 
 ```text
-/poteto-mode 我先走开一下。一直跑到迁移检查报零个旧调用方为止，把做的每个决策记进日志。
+$pstack:poteto-mode 我先走开一下。一直跑到迁移检查报零个旧调用方为止，把做的每个决策记进日志。
 ```
 
 这类你走开后回来再验收的任务，会自动路由给 [`/figure-it-out`](../../skills/figure-it-out/SKILL.md) 去拆解阶段，并挂上 [`/show-me-your-work`](../../skills/show-me-your-work/SKILL.md) 记决策日志。完整的过夜跑法见 [睡觉时让它接着干](./07-overnight.md)。

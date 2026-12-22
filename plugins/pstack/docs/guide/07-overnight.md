@@ -20,7 +20,7 @@
 一份靠谱的过夜交接包含四样东西：目标、完成条件、提前给好的权限，以及止损退出条件。并不需要写多长：
 
 ```text
-/poteto-mode 我去睡了。从 <base> 拉个新 worktree，把所有调用方迁到新 parser。
+$pstack:poteto-mode 我去睡了。从 <base> 拉个新 worktree，把所有调用方迁到新 parser。
 完成标准是旧调用方清零、所有 parser 测试用例通过、旧 API 删干净。
 记好决策日志。提交 commit 前不用问我。
 按 Autonomous run 跑到完成。如果跑了几个小时确实卡死在死胡同里，停下来把原因写清楚。
@@ -62,7 +62,7 @@ flowchart TD
 早上回来后，直接让它按审计视角汇报：
 
 ```text
-/show-me-your-work 给我过一遍你昨晚干了什么
+$pstack:show-me-your-work 给我过一遍你昨晚干了什么
 ```
 
 交回总结之前，这个 `skill` 会另派一个不同模型家族的审查代理通读决策日志和完整对话记录，最后在回复末尾单列一个 **Attention** 小节，标出最值得你亲自细看的地方。你先看这一节，再顺着它指出的日志行去查。你要审的是关键决策，不是把一整晚的流水账从头读到尾。
@@ -76,19 +76,19 @@ flowchart TD
 [Autopilot-full](../../skills/poteto-mode/playbooks/autopilot-full.md) 负责把一条独立 PR 队列一路跑到全部合入。每个 PR 配一名主理代理从开发带到合入，且任何主理代理都不能靠自己拍板就合并。代码就绪后，由一组全新的验证 `swarm` 对这个 head 做独立验证；后续如果只是变基或小修，补派一名全新验证代理重验即可，只有加了新行为或改动幅度很大时才重新拉起整组 `swarm`。只有最终落地的这份补丁拿到干净的通过结论，才放行合入：
 
 ```text
-/poteto-mode 这条队列跑 full autopilot，每项彼此独立，明早我要看到它们全合进去。
+$pstack:poteto-mode 这条队列跑 full autopilot，每项彼此独立，明早我要看到它们全合进去。
 ```
 
 [Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) 就是去掉合入动作的 `Autopilot-full`。你睡醒后会看到一排已经验完、各自带着判定结论的 PR，留给你自己审完再合入。只有确实建立在前一个 PR 之上的改动才会叠栈，不瞎叠。想在真正合入主干前自己把最后一道眼关，就选它：
 
 ```text
-/poteto-mode 这五个改动跑 autopilot，但别点 merge，明早我自己来合。
+$pstack:poteto-mode 这五个改动跑 autopilot，但别点 merge，明早我自己来合。
 ```
 
 像跨多包迁移这种整项大工程没有专属 `playbook`。`/poteto-mode` 会把体量庞大或跨切面极广的工作路由给 [`/figure-it-out`](../../skills/figure-it-out/SKILL.md)，由它量身设计一套严谨执行流程：
 
 ```text
-/poteto-mode 把所有包都迁到新 store，一直跟到每个包都迁完合入为止，我每天来看两次进度。
+$pstack:poteto-mode 把所有包都迁到新 store，一直跟到每个包都迁完合入为止，我每天来看两次进度。
 ```
 
 ## 并行推进多个任务
@@ -105,7 +105,7 @@ flowchart TD
 一条 `prompt` 就能把整项任务 从前期摸底一路推到落地执行：
 
 ```text
-/poteto-mode 重构这个仓库，让它的架构对 agent 更友好。对着历史 commit 和评审评论跑 /correct 和 /architect，找出代理在这里最常犯的错误。用 /recall 找回旧对话里的上下文。有开放问题自己做原型验证，别问我。拿出一份有真实数据支撑的计划。我批了之后再决定走 autopilot-stack 还是 autopilot-full，到时候问我选哪个。
+$pstack:poteto-mode 重构这个仓库，让它的架构对 agent 更友好。对着历史 commit 和评审评论跑 /correct 和 /architect，找出代理在这里最常犯的错误。用 /recall 找回旧对话里的上下文。有开放问题自己做原型验证，别问我。拿出一份有真实数据支撑的计划。我批了之后再决定走 autopilot-stack 还是 autopilot-full，到时候问我选哪个。
 ```
 
 ## 让循环自己按事件启动

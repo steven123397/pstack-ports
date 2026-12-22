@@ -7,15 +7,15 @@
 ## 用 `/automate-me` 生成你的个人模式
 
 ```text
-/automate-me
+$pstack:automate-me
 ```
 
-你不需要自己绞尽脑汁总结个人风格，[`/automate-me`](../../skills/automate-me/SKILL.md) 会直接从你的历史记录里挖出来。它会扫描当前工作区里你近期的对话记录，提炼你在回复风格、派工习惯、验证标准、代码口味、行文和流程上的高频偏好，然后向你核实哪些真的代表你。确认后，它通过 Cursor 内置的 `create-skill` 起草 `.cursor/skills/<your-name>-mode/SKILL.md`，用 [`/unslop`](../../skills/unslop/SKILL.md) 过一遍文案，再从 `worktree` 开出一个 PR，让你像审普通代码那样审查它。
+你不需要自己绞尽脑汁总结个人风格，[`/automate-me`](../../skills/automate-me/SKILL.md) 会直接从你的历史记录里挖出来。它会扫描当前工作区里你近期的对话记录，提炼你在回复风格、派工习惯、验证标准、代码口味、行文和流程上的高频偏好，然后向你核实哪些真的代表你。确认后，它通过 Codex 的 `skill-creator` 起草 `.agents/skills/<your-name>-mode/SKILL.md`，用 [`/unslop`](../../skills/unslop/SKILL.md) 过一遍文案，再从 `worktree` 开出一个 PR，让你像审普通代码那样审查它。
 
 过阵子习惯变了，重跑一遍就行：
 
 ```text
-/automate-me 用上次改完之后的新记录更新我的 mode skill
+$pstack:automate-me 用上次改完之后的新记录更新我的 mode skill
 ```
 
 更新模式只挖掘上次改动之后的新对话。你没推翻过的旧规矩原样保留，有新证据的条目就修订，只在冒出全新习惯时才加新章节。
@@ -25,7 +25,7 @@
 刚跑完一个让你学到东西的任务，趁热打铁跑一句：
 
 ```text
-/reflect 刚才这轮耗太久了，把学到的教训收进 skill，下次别再重复踩坑。
+$pstack:reflect 刚才这轮耗太久了，把学到的教训收进 skill，下次别再重复踩坑。
 ```
 
 [`/reflect`](../../skills/reflect/SKILL.md) 会直接通读对话记录，只保留真正能改变未来代理做法的教训，把提议分进 `Accepted`、`Rejected` 和 `Backlog` 三类，等你拍板后再改任何 `skill`。只有真正能改变未来决策的提议才值得批。某一次偶发的离奇遭遇只是个案，不配升级成永久规则。
@@ -42,7 +42,7 @@
 注意「靠人做 Code Review」压根不在列表里。要是评审人每个 PR 都得手动揪出同一个毛病，这本身就是需要解决的问题。[`/correct`](../../skills/correct/SKILL.md) 就是专门干这个的：
 
 ```text
-/correct 代理老是直接调数据库客户端，不走 repository 层
+$pstack:correct 代理老是直接调数据库客户端，不走 repository 层
 ```
 
 它会去翻近期的 commit、回滚记录、评审评论以及解释绕路补丁的注释，把错误按类别归拢（同类错误出现两次就算一类）。然后按能生效的最高层级，一类一个 commit 把最高频的几类修掉，并证明每条新增检查确实能在真实的历史坏代码上报错。它还会在代理指令文件里维护一张表，把每条规矩和背后的强制检查手段一一配对，好让光靠嘴说、没人兜底的规则一眼现形。最后回复会列出每个错误类别的证据、选了哪一层根治，以及为什么更高一层用不上。
@@ -52,10 +52,10 @@
 ## 用 `/no-prose` 精简面向代理的散文
 
 ```text
-/no-prose
+$pstack:no-prose
 ```
 
-[`/no-prose`](../../skills/no-prose/SKILL.md) 会审计范围内面向代理的非结构化 Markdown 文档（`AGENTS.md`、`CLAUDE.md`、`.cursor/rules/**`、`.cursor/skills/**` 及架构文档），把能机械强制执行的陈述编码成代码、类型、lint 或测试，并删掉已经被代码或现有检查强制执行的条款。如果还有散文留存，它按 [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) 跑一轮三臂盲测消融，直接删掉没过预注册删减线的文本。
+[`/no-prose`](../../skills/no-prose/SKILL.md) 会审计范围内面向代理的非结构化 Markdown 文档（`AGENTS.md`、`CLAUDE.md`、`.agents/skills/**` 及架构文档），把能机械强制执行的陈述编码成代码、类型、lint 或测试，并删掉已经被代码或现有检查强制执行的条款。如果还有散文留存，它按 [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) 跑一轮三臂盲测消融，直接删掉没过预注册删减线的文本。
 
 `/correct` 和 `/no-prose` 各自负责一半工作。`/correct` 从反复出现的代理错误出发，把修复编码进结构；`/no-prose` 则自上而下审计现有文档、规则和 `skill`，把通不过盲测消融的散文删干净。
 
@@ -64,10 +64,10 @@
 如果你心里已经非常清楚要把哪套流程固化下来：
 
 ```text
-/poteto-mode 为这个仓库写一个专门验证数据库 migration 的 skill
+$pstack:poteto-mode 为这个仓库写一个专门验证数据库 migration 的 skill
 ```
 
-写 `skill` 会命中 [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md)，自动走 Cursor 内置的 `create-skill`、校验 frontmatter 和内部链接，最后按 `Opening a PR` 提交。写给代理看的文案门槛比给人看的文档更高，因为一句废话或含糊的话，都会变成未来某个代理死板照搬的指令。让这套 `playbook` 来帮你把关，不要徒手瞎写 `SKILL.md`。
+写 `skill` 会命中 [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md)，自动走 Codex 的 `skill-creator`、校验 frontmatter 和内部链接，最后按 `Opening a PR` 提交。写给代理看的文案门槛比给人看的文档更高，因为一句废话或含糊的话，都会变成未来某个代理死板照搬的指令。让这套 `playbook` 来帮你把关，不要徒手瞎写 `SKILL.md`。
 
 有两类特殊 `skill` 有专用生成器：需要实操驱动应用验证行为的，直接用 [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) 和 [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md)；需要用模型检测器、定理证明或其他验证器查代码属性的，用 [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) 和 [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md)。两类都在 [实跑验证与合入 PR](./06-verify-and-ship.md) 里详细讲过。
 
@@ -76,7 +76,7 @@
 你平时交付的文字不止 `skill`。写文档、RFC、README、PR 描述和 commit message 时，可以跑：
 
 ```text
-/technical-writing 审一下 README 的改动
+$pstack:technical-writing 审一下 README 的改动
 ```
 
 [`/technical-writing`](../../skills/technical-writing/SKILL.md) 套用了一套四层写作标准，目标是让一个已经很累的工程师第一遍读下来就能看懂。它先定文档体裁（tutorial 教程、how-to 操作指南、reference 参考手册、explanation 原理解释），再逐句打磨：明确谁做了什么、一句只讲一个意思、不留任何能读出两种理解的歧义。既可以拿它审你或代理刚写好的稿子，也可以在派写文档任务时提前点名。
@@ -86,13 +86,13 @@
 改一次 `skill` 会影响往后的每一次会话，所以要像做正经实验一样先测一测。打算引入别人写的 `skill` 时同理，先验证它真能让代理把你的活干得更好再留下。
 
 ```text
-/poteto-mode 对这次 skill 改动跑一遍 eval playbook。两套方案跑同一个任务，候选代理保持盲测。
+$pstack:poteto-mode 对这次 skill 改动跑一遍 eval playbook。两套方案跑同一个任务，候选代理保持盲测。
 ```
 
 如果某个 `skill` 老是漏动作、你又明确知道该怎么修，可以把修改和测试放进同一个任务里做完：
 
 ```text
-/poteto-mode 更新一下 review skill，让它把漏写的 migration 标出来，然后对改动跑 eval。
+$pstack:poteto-mode 更新一下 review skill，让它把漏写的 migration 标出来，然后对改动跑 eval。
 ```
 
 一开始就要求跑 `eval` 能让改动保持克制诚实。光盯着某次翻车对话硬打补丁，很容易把 `skill` 改得过拟合；改来改去越漂越远，靠 `eval` 能在合入前就把漂移拦下来。

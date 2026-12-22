@@ -39,3 +39,9 @@ node statechart.ts test/corpus/Counter/Counter.tla --out "counter output"
 ```
 
 在插件的 `skills/poteto-mode/scripts` 中运行 `bun test watch-pr` 与 `bun watch-pr/watch-pr --help`。将 CODEX_HOME 指向测试目录即可隔离缓存。依赖按 package.json 和 bun.lock 的内容分目录，预装完成后才发布给其他进程使用。
+
+## 发布前检查
+
+- `python -X utf8 tools/port/check.py --all` 同时检查相对链接和 Markdown 标题锚点，支持常见的 ATX 标题与重名后缀。
+- `python -X utf8 tools/port/check.py --compare main:pstack-zh` 比较固定中文基线、指定的新中文树和当前 Codex 文件。先在主分支同步中文源，再从这里检查新增、删除、修改和映射目标。review 为 true 的文件有额外本地差异。逐个核对后再更新固定基线并重新生成调用策略。命令只输出 JSON。
+- `python -X utf8 tools/port/smoke_install.py` 用临时 CODEX_HOME 和本地市场，从 P6 安装、升级到当前跟踪文件、回退、卸载。需要 Codex CLI 和包含 5868a0c 的完整历史。新插件文件先加入 Git 索引。不会创建远端任务。

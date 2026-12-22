@@ -60,6 +60,21 @@ class AuditTests(unittest.TestCase):
         self.assertEqual([row[1] for row in inventory], ["move+rewrite", "unsupported"])
         self.assertFalse(issues)
 
+    def test_heading_anchors_across_files_and_decoded_local_links(self):
+        files = {"a.md": "# 标题\n[ok](#%E6%A0%87%E9%A2%98)\n[B](b.md#same-1)\n[X](b.md#missing)".encode(),
+                 "b.md": b"# Same\n## Same\n```\n# missing\n```"}
+        self.assertEqual(list(check.findings(files)), [
+            ("a.md", 4, "runtime", "anchor", "b.md#missing")
+        ])
+
+    def test_three_way_report_distinguishes_local_edits(self):
+        old = {"a": b"old", "b": b"remove", "c": b"before"}
+        new = {"a": b"new", "c": b"after", "d": b"add"}
+        local = {**old, "c": b"custom"}
+        report = list(check.upstream_changes(old, new, local))
+        self.assertEqual([r["change"] for r in report], ["changed", "removed", "changed", "added"])
+        self.assertEqual([r["source"] for r in report if r["review"]], ["c"])
+
     def test_maintenance_notes_still_check_links(self):
         notes = {"docs/codex-platform-notes.md": b"Task()\n[plan](missing.md)"}
         self.assertEqual(list(check.findings(notes)), [

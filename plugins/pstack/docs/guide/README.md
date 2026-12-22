@@ -2,6 +2,8 @@
 
 用好 `pstack` 的前提，是别再事无巨细地管着代理。你只需要说清楚想要什么，以及怎么判断算做完。`/poteto-mode` 会自己挑出合适的 `playbook`，按步骤拉起其他 `skill`，最后把实跑证据交给你。这份指南用真实的 `prompt` 示例，带你养成这套用法习惯。
 
+文中斜杠名称用于指代技能。在 Codex 中用 `$pstack:技能名`，例如 `$pstack:poteto-mode`。
+
 整份指南共十篇：
 
 1. [安装与配置](./01-setup.md)。装好插件，挑好模型。
@@ -20,7 +22,7 @@
 中途卡住，或者拿不准当前场景该用哪个 `skill`，直接带着问题敲 [`/poteto-help`](../../skills/poteto-help/SKILL.md)：
 
 ```text
-/poteto-help 审这个分支我该用哪个 skill？
+$pstack:poteto-help 审这个分支我该用哪个 skill？
 ```
 
 它会先答复你，给你一条现成能发的 `prompt`，并附上答案出处对应的 `skill` 或指南链接。它不会直接替你开工，因为跑一轮 `pstack` 要花不少 token，由你确认后再把那条 `prompt` 发出去。只有你主动敲 `/poteto-help` 时它才会运行。
@@ -30,7 +32,7 @@
 用你自己的大白话，给代理一个目标和一个可检验的完成标准：
 
 ```text
-/poteto-mode 任务跑一半遇到重试时，导出功能会写出重复行。先复现，再修复并验证。
+$pstack:poteto-mode 任务跑一半遇到重试时，导出功能会写出重复行。先复现，再修复并验证。
 ```
 
 你完全不需要指定 `playbook` 名字，也不要手列一串 `skill`。「先复现」加上可检验的完成结果，就已经给了 `/poteto-mode` 足够的路由信号。它会自动匹配 `Bug fix` playbook，把步骤抄进待办清单，跑每一步时自己调起需要的 `skill`。

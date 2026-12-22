@@ -17,7 +17,7 @@
 
 ## 实施顺序
 
-P0–P4 已落地本地基础。P5 暂缓，P6 直接复用 P4。P7 补齐历史与恢复，P8 验收本地版。
+截至 2026-12-22，P0–P4、P6–P7 的本地实现已提交。P5 暂缓。P8 已完成本地 CLI 验收和上游对照工具，桌面界面、远程发布和外部服务仍待实测。详见[验收记录](codex-platform-notes.md#p8-本地版验收)。
 
 ### P0 · 固定基线，建立移植检查
 
@@ -94,7 +94,7 @@ P0–P4 已落地本地基础。P5 暂缓，P6 直接复用 P4。P7 补齐历史
 | P6 | autonomous-run、opening-a-pr、babysit、shipping、autopilot-full、autopilot-stack | 唤醒、放行、交接与停止 |
 | P7 | pause-safely、session-pickup、eval | 恢复、证据与评测隔离 |
 
-## 仍待解决的问题
+## 仍待实测的问题
 
 | 优先级 | 问题 | 裁决方式与暂行做法 |
 | --- | --- | --- |

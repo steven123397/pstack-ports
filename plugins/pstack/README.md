@@ -9,7 +9,7 @@ codex plugin add pstack@pstack-ports
 
 在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。60 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
 
-在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册两个角色（Python 3.11+）。默认沿用父会话模型。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。核心工作流中的平台专属命令仍在适配。
+在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册两个角色（Python 3.11+）。默认沿用父会话模型。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。本地执行时可按需启用独立工作树和任务交接。
 
 ## 更新与卸载
 
@@ -40,11 +40,11 @@ codex plugin add pstack@pstack-ports
 这是我最常用的主入口，只要需要代理严谨干活我就用它。里面内置了 22 个 `playbook`：
 
 ```
-/poteto-mode 这个 PR 有个隐蔽 bug，空闲状态下每隔 750ms 滚动条就会自己漂移一下。先复现，再修复并验证。
+$pstack:poteto-mode 这个 PR 有个隐蔽 bug，空闲状态下每隔 750ms 滚动条就会自己漂移一下。先复现，再修复并验证。
 ```
 
 ```
-/poteto-mode 我去睡了。就算 CI 偶发抖动，也要把这叠 PR 全合入主干，明早我要看到全部合并完。
+$pstack:poteto-mode 我去睡了。就算 CI 偶发抖动，也要把这叠 PR 全合入主干，明早我要看到全部合并完。
 ```
 
 <details>
@@ -94,11 +94,11 @@ codex plugin add pstack@pstack-ports
 下面大多数 `skill` 在步骤需要时都会由 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 自动拉起（`why`、`architect`、`arena`、`swarm`、`interrogate`、`unslop`、`no-comments`、`technical-writing`、`tdd` 以及 24 条 `principle`）。当你想单独调用某一个时，直接看下表：
 
 ```
-/how 我们是怎么取消正在运行的任务的？查找待取消任务时有没有 N+1 查询？
+$pstack:how 我们是怎么取消正在运行的任务的？查找待取消任务时有没有 N+1 查询？
 ```
 
 ```
-/interrogate 审一下这个 PR。
+$pstack:interrogate 审一下这个 PR。
 ```
 
 <details>
