@@ -5,7 +5,7 @@ description: "安装、检查、更新或移除 pstack 的 Codex 角色，配置
 
 # Setup pstack
 
-为 `poteto-agent` 和 `comment-sicko` 配置 Codex 原生角色。用 Python 3.11+ 运行[管理脚本](scripts/manage_agents.py)。
+为 `poteto-worker`、`poteto-agent` 和 `comment-sicko` 配置 Codex 原生角色。用 Python 3.11+ 运行[管理脚本](scripts/manage_agents.py)。
 
 ## 1. 查看现状
 
@@ -20,12 +20,15 @@ python "<脚本>" status --user
 
 模型和推理档位默认继承父会话，速度由宿主管理。用户要覆盖时，用 `list_agent_models` 或宿主提供的列表确认可用组合。不可用时请用户重选。安装或更新时用 `--available MODEL` 或 `--available MODEL:EFFORT` 传入已核实的组合，可重复传入。
 
+首次配置推荐按[任务分级](../poteto-mode/SKILL.md#subagents)。用户选择分级后，确认宿主列出 6.2 Sol high，使用下方 `--tiered` 命令，把 MODEL 替换为列表中该模型的实际 ID。它只将 `poteto-worker` 设成 Sol high，保留另外两个角色已有的覆盖。若用户希望复杂任务跟随主会话，检查 `poteto-agent` 是否有旧覆盖。普通更新省略 `--tiered`，为所有保留的覆盖传入对应的 `--available`。关闭分级时对 `poteto-worker` 使用 `--model inherit`。
+
 ## 3. 安装、升级或移除
 
 以下以项目级为例。用户级将 `--project "<项目根目录>"` 换成 `--user`。
 
 ```sh
 python "<脚本>" install --project "<项目根目录>"
+python "<脚本>" install --project "<项目根目录>" --tiered --available MODEL:high
 python "<脚本>" install --project "<项目根目录>" --role poteto-agent --model MODEL --effort EFFORT --available MODEL:EFFORT
 python "<脚本>" install --project "<项目根目录>" --role poteto-agent --model inherit
 python "<脚本>" remove --project "<项目根目录>"

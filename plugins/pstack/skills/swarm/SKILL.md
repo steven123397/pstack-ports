@@ -18,7 +18,7 @@ description: "并行扇出 N 个 worker，等它们全部跑完收敛，再汇�
 
 1. 明确说出完成判定条件，以及这批 worker 最终要交回什么产物或报告。
 2. 选定编排形态：按分片切块覆盖、让 N 个 worker 拿完全相同的 `brief` 赛马，或者两者混用。凡是涉及赛马或混合形态，开派前先声明胜出规则是 `first pass`、`rank all` 还是 `best-of`。
-3. worker 默认继承父模型。多模型赛马时提前写明各路使用的可用模型。
+3. 按 [Subagents](../poteto-mode/SKILL.md#subagents) 逐个分档。固定测试分片、批量检索用 `poteto-worker`，诊断和方案探索用 `poteto-agent`。多模型赛马时提前写明各路使用的可用模型。
 4. 给每个需要写文件的 worker 分配独占的输出位置。如果 worker 负责验证或压测特定 commit，每份 `brief` 都必须点名确切的 SHA；涉及性能测量的 `brief` 还要写清测量方法（采样次数、单次样本定义、交替顺序），并要求 worker 在结果里把 SHA 和方法原样记下来。
 
 ## Phase B：并行扇出

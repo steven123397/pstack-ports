@@ -9,7 +9,7 @@ codex plugin add pstack@pstack-ports
 
 在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。60 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
 
-在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册两个角色（Python 3.11+）。默认沿用父会话模型。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。本地执行时可按需启用独立工作树和任务交接。
+在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册三个角色（Python 3.11+）。想节省 Astra 额度，可输入 `$pstack:setup-pstack 启用任务分级，常规任务用 6.2 Sol high，工程判断跟随主会话`。主会话可选 6.3 Astra medium。普通安装默认继承。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。本地执行时可按需启用独立工作树和任务交接。
 
 ## 更新与卸载
 
@@ -123,7 +123,7 @@ $pstack:interrogate 审一下这个 PR。
 | [`/interrogate`](./skills/interrogate/SKILL.md) | 手头有份 `diff`，想让不同模型轮番去攻破它，只留下实跑验证过的问题条目。 |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | 想从你实际干活的历史记录里提炼出属于你自己的 `<你的名字>-mode` 技能。 |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 想搭一个点按钮就能通过 webhook 唤醒 Grok Bot 的页面或面板，包含 sender key 安全托管和 Tailscale 暴露。 |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 注册、更新或移除两个 Codex 角色，按需指定模型和推理档位。 |
+| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 注册、更新或移除三个 Codex 角色，按需指定模型和推理档位。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 一个长任务刚落地，想把踩过的坑和有效套路沉淀成对现有 `skill` 的具体修改。 |
 | [`/correct`](./skills/correct/SKILL.md) | 老是在同类低级错误上反复纠正代理。挖掘历史里的重复错误类型，按能生效的最高层级根治（先架构，再类型/lint/CI，再测试，文档放最后），并维护一张「规则与强制执行机制对照表」。 |
 | [`/no-prose`](./skills/no-prose/SKILL.md) | 想裁掉面向代理的冗余 Markdown 散文。清点文档、规则和 `skill`，把可强制执行的陈述换成代码、类型、lint 或测试，删掉无效散文，并按盲测消融删去未达标的留存文本。 |
@@ -186,9 +186,11 @@ poteto-help:       /poteto-help 审这个分支我该用哪个 skill？
 
 </details>
 
-## `poteto-agent` 与 Comment Sicko 两个子代理
+## 子代理分工
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 运行在收到这条命令的当前对话里。由这个主对话掌握 `playbook`、待办清单以及所有子代理的派发。
+
+[`poteto-worker`](./agents/poteto-worker.toml) 负责有明确操作和验收条件的常规工作。启用分级后，它用 6.2 Sol high 跑既定测试、提取日志或执行机械修改。失败原因和修复方案由主会话或工程代理判断。
 
 `pstack` 还附带了 [`poteto-agent`](./agents/poteto-agent.toml)，专门用来包装流程里派出去干活的子代理。它开工前会通读整份 `poteto-mode`（包含内联的 24 条 `principle` 索引）。要是偷懒换成没收到角色指令的通用代理，就会漏读这些规则导致行为跑偏。注意不要派 `poteto-agent` 去跑 `playbook` 本身。
 
@@ -248,7 +250,7 @@ Codex 的计划模式 已经很好用，跟 `pstack` 配合得很顺。不过就
 
 直接敲 [`/automate-me`](./skills/automate-me/SKILL.md)。它会翻你近期的对话记录，根据你平时真实的干活习惯起草一份 `<你的名字>-mode` `skill`，底层依然走 `pstack` 路由。你既保留了 `pstack` 的底座，又能拥有与 `poteto-mode` 并列的个人模式。
 
-用 [`$pstack:setup-pstack`](./skills/setup-pstack/SKILL.md) 检查两个角色的配置。模型与推理档位默认沿用父会话，速度由宿主管理。只在确认宿主可用且你明确选择时才写入覆盖项。重跑时也可以让单个角色恢复继承。
+用 [`$pstack:setup-pstack`](./skills/setup-pstack/SKILL.md) 检查三个角色的配置。模型与推理档位默认沿用父会话，速度由宿主管理。只在确认宿主可用且你明确选择时才写入覆盖项。重跑时也可以让单个角色恢复继承。
 
 ## Automations
 

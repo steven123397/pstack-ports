@@ -11,7 +11,7 @@ codex plugin add pstack@pstack-ports
 
 ## 注册角色与选择模型
 
-运行 [`$pstack:setup-pstack`](../../skills/setup-pstack/SKILL.md)，选择仅当前项目或当前用户。注册需要 Python 3.11+。项目级角色只在受信任的项目里加载。新会话中检查是否能看到 `poteto-agent` 与 `comment-sicko`。前者执行委派任务，后者只改注释并报告重构目标。
+运行 [`$pstack:setup-pstack`](../../skills/setup-pstack/SKILL.md)，选择仅当前项目或当前用户。注册需要 Python 3.11+。项目级角色只在受信任的项目里加载。新会话中检查是否能看到 `poteto-worker`、`poteto-agent` 与 `comment-sicko`，分别负责常规执行、工程判断和注释清理。
 
 默认跟随父会话。可分别指定宿主支持的模型和推理档位，或恢复继承。速度由宿主管理。插件更新后重跑配置，卸载前用同一技能移除托管角色。遇到同名配置或手动改动时，先核对差异，脚本会保留原件。
 
@@ -31,7 +31,7 @@ codex plugin add pstack@pstack-ports
 
 `pstack` 会在子代理和多模型评审团上多花不少 token，这是换取严谨性的代价。想省着点花，可以这么调：
 
-- 在宿主允许的范围内为实现角色选择更便宜的模型或更低的推理档位。
+- 用 `$pstack:setup-pstack 启用任务分级` 将常规执行设为 6.2 Sol high。主会话可选 6.3 Astra medium。已有工程角色覆盖会保留，想让它跟随主会话时单独恢复继承。
 - 需要时恢复继承，模型与主对话保持一致。
 - 仅在工作流允许时减少评审席位，保留最低人数和独立验证要求。
 

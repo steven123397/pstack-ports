@@ -13,7 +13,7 @@ codex plugin add pstack@pstack-ports
 
 在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。60 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
 
-在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册两个角色（Python 3.11+）。默认沿用父会话模型。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。本地模式支持分批派发和工作树隔离。PR 工作流使用本地监视器。
+在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册三个角色（Python 3.11+）。想节省 Astra 额度，可输入 `$pstack:setup-pstack 启用任务分级，常规任务用 6.2 Sol high，工程判断跟随主会话`。主会话可选 6.3 Astra medium。普通安装默认继承。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。本地模式支持分批派发和工作树隔离。PR 工作流使用本地监视器。
 
 ## 本地工作流
 

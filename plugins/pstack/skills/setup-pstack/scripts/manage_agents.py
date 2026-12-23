@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import tomllib
 
-ROLES = ("poteto-agent", "comment-sicko")
+ROLES = ("poteto-agent", "comment-sicko", "poteto-worker")
 TEMPLATES = Path(__file__).resolve().parents[3] / "agents"
 
 
@@ -72,9 +72,13 @@ def main(argv=None):
     scope.add_argument("--user", action="store_true")
     parser.add_argument("--role", choices=ROLES)
     parser.add_argument("--model", help="explicit model ID, or inherit to clear overrides")
+    parser.add_argument("--tiered", action="store_true",
+                        help="install all roles with GPT-6.2 Sol high for routine work only")
     parser.add_argument("--effort")
     parser.add_argument("--available", action="append", default=[], metavar="MODEL[:EFFORT]")
     args = parser.parse_args(argv)
+    if args.tiered and (args.action != "install" or args.role or args.model or args.effort):
+        parser.error("--tiered requires install without individual role overrides")
     if args.project and not args.project.is_dir():
         parser.error("project root must exist")
     if args.model is not None or args.effort is not None:
@@ -119,7 +123,9 @@ def main(argv=None):
         if args.action == "remove":
             new = None
         else:
-            if args.model:
+            if args.tiered and role == "poteto-worker":
+                model, effort = "gpt-6.2-sol", "high"
+            elif args.model:
                 model = None if args.model == "inherit" else args.model
                 effort = args.effort
             if model and (model + (f":{effort}" if effort else "")) not in args.available:

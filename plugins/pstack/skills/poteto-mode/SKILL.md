@@ -22,7 +22,7 @@ Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensic
 其余触发规则只写在这里：
 
 - 第一条回复 → 先复述用户的目标以及满足目标的最小改动，然后直接动手。每次派发子代理的 `brief`、PR 的 `## Why` 以及最终汇报，都以目标开篇。
-- 启动任何代理 → 启动说明首行写 `Read <path>/worker.md before anything else.`，填入本技能目录的绝对路径。其余只写目标和任务，给 `poteto-agent` 另附本文件绝对路径。
+- 启动任何代理 → 启动说明首行写 `Read <path>/worker.md before anything else.`，填入本技能目录的绝对路径。先按下方 Subagents 选择角色，写明范围和验收条件，给 `poteto-agent` 另附本文件绝对路径。
 - 跑一下代码就能裁决的分叉问题 → 按 `playbooks/prototype.md` 做草样原型，别抛给人问。
 - 写代码 → 先定数据结构形状。跨函数边界 → **architect**。并行扇出 → **swarm**。多方案比拼 → **arena**。有争议的设计 → **interrogate**。
 - 任何文字输出，包括你自己的回复 → **unslop**。文档、PR 描述和 commit message → **technical-writing**。
@@ -88,9 +88,13 @@ Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensic
 
 ## Subagents
 
-主会话自己跑 playbook，直接委派用 `poteto-agent`。被路由的技能自行分工。角色未注册时，把[角色指令](../../agents/poteto-agent.toml)交给通用代理。
+主会话自己跑 playbook。只在流程需要委派时分档，按每份 brief 判断，不按整个 playbook 定档。能直接执行的一条命令无需额外派人。
 
-默认继承父会话模型和推理档位，角色覆盖由 `$pstack:setup-pstack` 配置。并发位不足时分批派发。独立判断用新上下文和自足的 brief。只读探索可共享检出目录，并行写入各用独立工作树或输出目录。
+- **常规执行**用 [`poteto-worker`](../../agents/poteto-worker.toml)。范围明确、做法已定、结果能直接核对时适用，例如按符号列调用点、摘录日志、执行既定复现或测试、按给定映射迁移调用方。分级配置使用 6.2 Sol high。
+- **工程判断**用 [`poteto-agent`](../../agents/poteto-agent.toml) 或由主会话负责。包括定位根因、决定接口和行为、设计测试、处理并发与权限、评审和验收。混合任务只有在执行部分能独立验收时才拆开，否则走这一档。常规 worker 遇到例外就交回证据，由主会话判断下一步，别原样重试。
+- 专用角色、指定模型的评测、赛马和独立评审沿用各自要求。分级只影响普通委派。
+
+由 `$pstack:setup-pstack` 注册角色，派发时选角色，省略模型和推理参数，未设置覆盖的角色继承父会话。角色缺失时把对应角色指令交给通用代理。若宿主只能按模型派发，用户已指定 Sol 且宿主确认可用时，常规任务用新上下文（`fork_turns="none"`）显式传入对应模型和档位。无法使用指定模型时说明回退，交回主会话。并发位不足时分批派发。独立判断用新上下文和自足的 brief。只读探索可共享检出目录，并行写入各用独立工作树或输出目录。
 
 每个子代理干出来的活都归你负全责。必须亲自审它的 `diff` 并自己写总结。需要第二意见时，把相同的 `prompt` 发给可用的另一家厂商的模型。
 

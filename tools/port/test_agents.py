@@ -36,10 +36,10 @@ class AgentTests(unittest.TestCase):
         return result.stdout
 
     def test_scope_and_repeat(self):
-        self.assertEqual(self.cli("status").count("missing"), 2)
+        self.assertEqual(self.cli("status").count("missing"), 3)
         self.assertFalse(self.folder.exists())
         self.cli("install")
-        self.assertEqual(self.cli("install").count("unchanged"), 2)
+        self.assertEqual(self.cli("install").count("unchanged"), 3)
         for path, marker in [(self.worker, "Principles"), (self.reviewer, "MUST KILL")]:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(data["name"], path.stem)
@@ -49,9 +49,46 @@ class AgentTests(unittest.TestCase):
         self.cli("install", user=True)
         self.cli("remove")
         self.assertFalse(self.worker.exists() or self.reviewer.exists())
-        self.assertEqual(self.cli("status", user=True).count("managed"), 2)
+        self.assertEqual(self.cli("status", user=True).count("managed"), 3)
         self.cli("remove", user=True)
         self.cli("remove", user=True)
+
+    def test_tiered_install_upgrade_and_reset(self):
+        worker = self.folder / "poteto-worker.toml"
+        evidence = ["--available", "gpt-6.2-sol:high"]
+        self.cli("install", "--tiered", code=2)
+        self.assertFalse(self.folder.exists())
+        self.cli("install", "--tiered", "--role", "poteto-agent", *evidence, code=2)
+        self.cli("install", "--tiered", *evidence)
+        self.assertEqual(self.cli("install", *evidence).count("unchanged"), 3)
+        data = tomllib.loads(worker.read_text(encoding="utf-8"))
+        self.assertEqual(data["model"], "gpt-6.2-sol")
+        self.assertEqual(data["model_reasoning_effort"], "high")
+        for path in (self.worker, self.reviewer):
+            self.assertNotIn("model", tomllib.loads(path.read_text(encoding="utf-8")))
+        self.cli("install", "--role", "poteto-worker", "--model", "inherit")
+        self.assertNotIn("model", tomllib.loads(worker.read_text(encoding="utf-8")))
+        self.cli("remove")
+        self.assertFalse(worker.exists())
+
+    def test_tiered_upgrade_from_low(self):
+        worker = self.folder / "poteto-worker.toml"
+        self.cli("install", "--role", "poteto-worker", "--model", "gpt-6.2-sol",
+                 "--effort", "low", "--available", "gpt-6.2-sol:low")
+        old = worker.read_bytes()
+        self.cli("install", "--tiered", "--available", "gpt-6.2-sol:low", code=2)
+        self.assertEqual(worker.read_bytes(), old)
+        self.cli("install", "--tiered", "--available", "gpt-6.2-sol:high")
+        data = tomllib.loads(worker.read_text(encoding="utf-8"))
+        self.assertEqual(data["model_reasoning_effort"], "high")
+
+    def test_tiering_preserves_explicit_engineering_model(self):
+        existing = ["--available", "custom:medium"]
+        self.cli("install", "--role", "poteto-agent", "--model", "custom",
+                 "--effort", "medium", *existing)
+        old = self.worker.read_bytes()
+        self.cli("install", "--tiered", "--available", "gpt-6.2-sol:high", *existing)
+        self.assertEqual(self.worker.read_bytes(), old)
 
     def test_preserve_unowned_and_modified(self):
         self.folder.mkdir(parents=True)

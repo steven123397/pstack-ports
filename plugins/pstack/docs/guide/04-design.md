@@ -38,7 +38,7 @@ flowchart LR
     H --> I[实跑验证]
 ```
 
-默认三个独立席位，继承父模型。[`$pstack:setup-pstack`](../../skills/setup-pstack/SKILL.md) 只管理两个命名角色。并发位不足时按批派发，设计比选至少需要两份独立产物。决策代价高就多跑几个候选，小事就少跑几个：
+默认三个独立席位，继承父模型。[`$pstack:setup-pstack`](../../skills/setup-pstack/SKILL.md) 的常规任务分级不影响设计席位。并发位不足时按批派发，设计比选至少需要两份独立产物。决策代价高就多跑几个候选，小事就少跑几个：
 
 ```text
 $pstack:arena 跑这个，开 5 个候选方案。缓存键格式一旦定下来以后改起来太贵。
