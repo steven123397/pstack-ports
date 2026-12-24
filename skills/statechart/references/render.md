@@ -1,6 +1,6 @@
 # 渲染图表
 
-在仓库目录之外安装一次 npm 包 `pele@1.9.0`。用 Pele 渲染你要展示的每一个 `.mmd` 文件，把每个 SVG 写在对应 `.mmd` 文件同目录、同名位置，并把每份 SVG 交给操作者。接口文档见 [Pele API](https://pele.run/api)。调用 `render` 时传入 `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }`，因为 Pele 的默认上限装不下 500 个状态的大图。如果 Pele 抛出 `PeleError`，把 Mermaid 文本和报错一起展示给操作者。
+在仓库之外新建工具目录 `tools_dir`，运行 `npm install --prefix "$tools_dir" --no-save --ignore-scripts pele@1.9.0`，从该目录加载 Pele。不要只靠切换工作目录来隔离安装，npm 可能沿父目录找到其他项目。用 Pele 渲染你要展示的每一个 `.mmd` 文件，把每个 SVG 写在对应 `.mmd` 文件同目录、同名位置，并把每份 SVG 交给操作者。接口文档见 [Pele API](https://pele.run/api)。调用 `render` 时传入 `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }`，因为 Pele 的默认上限装不下 500 个状态的大图。如果 Pele 抛出 `PeleError`，把 Mermaid 文本和报错一起展示给操作者。
 
 ## 配色与暗色模式适配
 
