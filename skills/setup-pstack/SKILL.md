@@ -9,7 +9,7 @@ description: Configure which models pstack uses per role and at what reasoning b
 
 ## 1. 检测可派发模型
 
-- 看当前会话的 `task` 工具说明，核对逐席 `model` 和授权集合。`task.perCallModel` 为 `on` 时可用 `task` 或 Eval 的 `agent()`；`eval` 只允许后者；`off` 不能指定模型。用当前会话的实际能力判断，不拿另一个进程的默认配置代替。
+- 看当前会话的 `task` 工具说明，核对逐席 `model` 和授权集合。`task.perCallModel` 为 `on` 时可用 `task` 或 `eval` 工具的 `agent()`；配置值为 `eval` 时只允许后者；`off` 不能指定模型。用当前会话的实际能力判断，不拿另一个进程的默认配置代替。
 - 用 `omp models --json` 中的 `models[].selector` 和 `thinking` 补全可用模型和档位，按 provider 过滤输出。目录不授予权限，授权也不保证有凭证。核对完整的 `provider/model-id[@upstream]`，保留上游路由；不要把角色名、通配符或裸模型名写进规则。授权列表中角色的默认档位不代表该模型只支持那一档。
 - 检查 `task.perCallModelAllow`、`task.agentModelOverrides`、`task.maxEffort` 和 `task.capEffortAtParent`。有冲突、被限档或尚未证实能用的项要标明。不能确认时请用户提供已授权的精确选择器，不能仅凭模板写入。不要为探测自行发起付费调用。
 

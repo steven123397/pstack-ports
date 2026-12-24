@@ -24,10 +24,10 @@ disable-model-invocation: true
 
 ## Phase B：并行扇出
 
-从 `poteto-mode` 路由过来时，每席 `task` 或 Eval prompt 的第一行都要写 `Read skill://poteto-mode/worker.md before anything else.`。一次性并发派发全部 N 个工人，通用工人省略 `agent`。两种派发方式：
+从 `poteto-mode` 路由过来时，每席 `task` 或 `eval` 工具的 `agent()` 提示的第一行都要写 `Read skill://poteto-mode/worker.md before anything else.`。一次性并发派发全部 N 个工人，通用工人省略 `agent`。两种派发方式：
 
 - `task` 批量：一条调用 `{ context, wake: "all", tasks: [...] }`，每席 `{ name, task, solutionSpace, model }`，`model` 传第 3 步的精确选择器，`solutionSpace` 写该席问题的开放程度。适合只读探索、验证等不改父工作区的活。
-- Eval `agent()`：需要并行隔离且不自动回写时用这种。每席显式设 `isolated=True, apply=False, merge=False`，保留返回的补丁供主对话审阅，不回写父工作区。普通 `task` 只传 `isolated: true` 会按 `task.isolation.apply` 自动回写，不能拿来冒充不回写。
+- `eval` 工具的 `agent()`：需要并行隔离且不自动回写时用这种。每席显式设 `isolated=True, apply=False, merge=False`，保留返回的补丁供主对话审阅，不回写父工作区。普通 `task` 只传 `isolated: true` 会按 `task.isolation.apply` 自动回写，不能拿来冒充不回写。
 
 ```python
 handles = [agent(brief, label=name, model=selector,
@@ -48,7 +48,7 @@ OMP 原生派发都在本机执行，没有云端环境参数。需要真实云�
 
 ## Phase C：汇总收敛
 
-按原始席位 ID 收齐全部终态结果再逐项检查。`wake: "all"` 只是合并通知，一次 `wait` 或 `Completed` 计数都不代表全部成功，计数还包含失败席位。Eval 整组 `wait(handles, raise_errors=False)` 按输入顺序返回，失败席位是错误对象，逐个判断。
+按原始席位 ID 收齐全部终态结果再逐项检查。`wake: "all"` 只是合并通知，一次 `wait` 或 `Completed` 计数都不代表全部成功，计数还包含失败席位。`eval` 工具的整组等待 `wait(handles, raise_errors=False)` 按输入顺序返回，失败席位是错误对象，逐个判断。
 
 按席核对实际模型、档位和证据。凡 `brief` 要求的 SHA 或测量方法缺失、不符，丢弃该结果，用同一份 `brief` 派一名新工人重做一次。第二次仍不合格就记覆盖缺口（gap），不能由主对话补填。覆盖类任务每个必测分片都要有有效结果；缺席、阻塞、缺口都不算通过。
 

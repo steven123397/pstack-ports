@@ -28,7 +28,7 @@ disable-model-invocation: true
 
 - 开干之前先把验证 `harness` 搭起来，并从改动前的状态抓好基线，让后续每次检查都能直接呈现「旧值 vs 新值」。
 - 碰到不可逆的架构决策，读取并执行 `skill://architect`，按其条件进入 `skill://arena`。对于形态已经很具体的机械活，跳过这步。对已经拍板的设计再跑第二轮 `arena` 属于过度设计（参见 **laziness-protocol** `principle` `skill`）。
-- 决定哪些环节需要扇出。只在天然解耦的接缝处并行，别过度扇出。主对话按 `skill://swarm` 的隔离方式给每席独立工作区与独占产物路径（参见 **separate-before-serializing-shared-state** `principle` `skill`）。Eval `agent()` 每席设 `isolated=True, apply=False, merge=False`，不自动回写。按 `poteto-mode` 的工人首行规则和 Subagents 章节派发，交代目标、边界、产物和验收条件。明确每席只用隔离目录内的相对路径，目录失效立即报 `BLOCKED`，不得改用原仓库。`apply=False` 只阻止自动合入，不是文件系统沙箱。
+- 决定哪些环节需要扇出。只在天然解耦的接缝处并行，别过度扇出。主对话按 `skill://swarm` 的隔离方式给每席独立工作区与独占产物路径（参见 **separate-before-serializing-shared-state** `principle` `skill`）。`eval` 工具的 `agent()` 每席设 `isolated=True, apply=False, merge=False`，不自动回写。按 `poteto-mode` 的工人首行规则和 Subagents 章节派发，交代目标、边界、产物和验收条件。明确每席只用隔离目录内的相对路径，目录失效立即报 `BLOCKED`，不得改用原仓库。`apply=False` 只阻止自动合入，不是文件系统沙箱。
 - 把设计好的阶段清单明确写下来。这份清单就是给人审的。
 
 接着按设计执行。用 `todo` 的 `append` 指定 Phase C 的实际阶段名，把具体步骤追加到该阶段末尾、Phase D 之前。每一步都在 Phase C 的实验循环纪律下执行，同时把 Phase D 的日志记录织进每一步里，每落一步就记一行，绝不要攒到最后再补整份记录。

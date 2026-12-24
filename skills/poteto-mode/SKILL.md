@@ -15,12 +15,12 @@ disable-model-invocation: true
 其余触发规则只写在这里：
 
 - 第一条回复 → 先复述用户的目标以及满足目标的最小改动，然后直接动手。每次派发子代理的 `brief`、PR 的 `## Why` 以及最终汇报，都以目标开篇。
-- 启动任何代理，包括经其他工作流派出的工人 → 每席 `task` 字段或 Eval `agent()` 的 prompt 第一行必须逐字写 `Read skill://poteto-mode/worker.md before anything else.`。不要只写在共享 `context`。下一行先写目标，再写任务。派 `poteto-agent` 还要附上 `skill://poteto-mode:raw`，要求读完全文和原则索引后再开工。
+- 启动任何代理，包括经其他工作流派出的工人 → 每席 `task` 字段或 `eval` 工具的 `agent()` 提示首行必须逐字写 `Read skill://poteto-mode/worker.md before anything else.`。不要只写在共享 `context`。下一行先写目标，再写任务。派 `poteto-agent` 还要附上 `skill://poteto-mode:raw`，要求读完全文和原则索引后再开工。
 - 跑一下代码就能裁决的分叉问题 → 按 `skill://poteto-mode/playbooks/prototype.md` 做草样原型，别抛给人问。
 - 写代码 → 先定数据结构形状。跨函数边界 → **architect**。并行扇出 → **swarm**。多方案比拼 → **arena**。有争议的设计 → **interrogate**。
 - 任何文字输出，包括你自己的回复 → `skill://unslop`。文档、PR 描述和 commit message → `skill://technical-writing`。这两项不是 `principle-*`。
 - 提交 commit 前 → 读并执行 `skill://deslop`，不拿文字清理代替代码清理。送审前 → **no-comments**。
-- 交付 UI / IDE / CLI → 优先用项目验证 Skill 实操。否则 Web 用 Eval `browser`，桌面和 IDE 用 `computer`，交互终端用真实 PTY。核对操作与结果，普通进程回退不算 PTY 实证。
+- 交付 UI / IDE / CLI → 优先用项目验证 Skill 实操。否则 Web 用 `eval` 工具的 `browser`，桌面和 IDE 用 `computer`，交互终端用真实 PTY。核对操作与结果，普通进程回退不算 PTY 实证。
 - 自己测出来的数值 → **benchmark-checklist**。
 - 查询或处理 PR 状态 → 走 **Babysit** `playbook`，不用同名外部 Skill。合入全绿 PR 栈 → 走 **Shipping** `playbook`。
 - bot 留下的评审评论 → 逐条按事实独立判断。
@@ -58,7 +58,7 @@ disable-model-invocation: true
 - **Fix Root Causes.** 排查缺陷时。把每个症状追回系统第一次走偏的地方去修。加一道防御判断只有在它处理的异常状态本身合法时才算修复。
 - **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). 多步批量工作（全面扫描、迁移、一串相似改动）以及如何叠放 commit 和 PR。拆成一个个以检查收尾的小单元，每步验过再做下一步，让交付顺序本身自证清白。
 - **Test Behavior, Not Implementation.** 写、改或保留测试时。只断言外部使用者能观察到的行为，行为坏掉时测试必挂，只调内部实现时测试稳稳通过。
-- **Explain the Number.** 开测之前，以及相信、汇报或依据自测数据（提速、退步、吞吐、延迟或 eval 结果）做决定前。找出限制数值的真正瓶颈，排除它其实测偏了的可能。
+- **Explain the Number.** 开测之前，以及相信、汇报或依据自测数据（提速、退步、吞吐、延迟或评估实验结果）做决定前。找出限制数值的真正瓶颈，排除它其实测偏了的可能。
 
 **Delegation**
 
@@ -71,7 +71,7 @@ disable-model-invocation: true
 
 ## Autonomy
 
-**放手直接干。** 使用已授权的工具和 MCP。可撤回的工作和已获授权的常规操作（团队群同步、更新工单、拉起 eval）直接做，不重复请示。始终遵守宿主审批、权限和用户限定的范围。
+**放手直接干。** 使用已授权的工具和 MCP。可撤回的工作和已获授权的常规操作（团队群同步、更新工单、启动评估实验）直接做，不重复请示。始终遵守宿主审批、权限和用户限定的范围。
 
 **Always pause**（以下不可逆写操作一律先停下等确认）：往共享分支 force-push、线上部署、删除数据、向外部客户发消息。
 
@@ -83,7 +83,7 @@ disable-model-invocation: true
 
 **主对话掌管剧本、待办和所有派发。** 在剧本步骤里直接派出的子代理用 `agent: "poteto-agent"`。经 `interrogate`、`swarm` 等工作流派发时，按该 Skill 指定的角色执行。需要再扇出时由工人报回分片、依赖和基线，主对话派发，不依赖嵌套委派。
 
-**后台派发。** 用 `task`，需要控制隔离回写或只有 Eval 能指定模型时用 Eval `agent()`。传文件指针而非大段上下文，每席显式传 `model`，不要同时传 `effort`。保留工作需要的工具和 MCP。按每席终态核对实际模型、档位与结果，不把派发成功当作完成。
+**后台派发。** 用 `task`，需要控制隔离回写或只有 `eval` 工具能指定模型时用它的 `agent()`。传文件指针而非大段上下文，每席显式传 `model`，不要同时传 `effort`。保留工作需要的工具和 MCP。按每席终态核对实际模型、档位与结果，不把派发成功当作完成。
 
 **按角色取模型。** `/skill:setup-pstack` 生成的常驻规则 `rules/pstack-models.md` 逐行覆盖下表，包括路由到其他 Skill 后的同名角色。缺行才用默认。若已有配置但没有 `# defaults: 3`，继续使用可解析的配置行，本会话只提醒一次重跑 `/skill:setup-pstack`。
 
@@ -111,6 +111,8 @@ disable-model-invocation: true
 
 ## Playbooks
 
+用户说「做一次 eval」时按意图区分：评估变体、盲测或消融走 **Evaluation**（`skill://poteto-mode/playbooks/evaluation.md`）；执行 Python、JavaScript 或调用 `agent()` 等助手用 OMP 的 `eval` 工具，不启动评估实验。
+
 按任务匹配对应的 `playbook`，用 `read` 打开 `skill://poteto-mode/playbooks/<title>.md`（标题转 kebab-case）。动手前先把其中的步骤逐项放进 `todo`，已有清单就追加，不覆盖。体量庞大、跨切面极广或无人值守的工作，以及内置 `playbook` 都不贴合的任务，一律路由到 **figure-it-out** `skill`。
 
-Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.
+Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Evaluation, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.

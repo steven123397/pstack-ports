@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 - **交互界面（Surface）：** 用户实际接触的是什么？Web UI、CLI/TUI、桌面应用、API、移动应用还是库？一个仓库可能有好几个，挑出主界面并注明其余的。
 - **启动方式（Run）：** 应用怎么在本地起起来？优先采用仓库自己文档化的开发启动命令（package scripts、Makefile、README quickstart），记清端口、环境变量、种子数据和鉴权方式。
-- **驱动手段（Drive）：** 代理怎么通过程序操作它？优先复用已有测试 `harness`（Playwright/Cypress 用例、expect 脚本、PTY 辅助工具、可直接 curl 的接口、调试端口）。没有现成驱动时，原版 `control-ui` 对应 OMP Eval 的 `browser`（Web）或 `computer`（桌面应用、IDE）；`control-cli` 对应 `bash` 的独立 PTY 或 tmux 会话，捕获终端记录和退出码。后端服务用 HTTP。只写实际可用、跑过的通道，不假定安装了这两个 Cursor Skill。
+- **驱动手段（Drive）：** 代理怎么通过程序操作它？优先复用已有测试 `harness`（Playwright/Cypress 用例、expect 脚本、PTY 辅助工具、可直接 curl 的接口、调试端口）。没有现成驱动时，原版 `control-ui` 对应 OMP `eval` 工具的 `browser`（Web）或 `computer`（桌面应用、IDE）；`control-cli` 对应 `bash` 的独立 PTY 或 tmux 会话，捕获终端记录和退出码。后端服务用 HTTP。只写实际可用、跑过的通道，不假定安装了这两个 Cursor Skill。
 - **观测证据（Observe）：** 能抓到哪些实证？截图、终端输出记录、响应体、日志、退出码、数据库状态。
 - **实例隔离（Isolate）：** 两个实例能不能并排同时跑（端口、数据目录、用户配置）？如果不能，在生成的 `skill` 里明确写死：宁可拒绝并发驱动同一个共享实例，也绝不把用户正在用的会话搞坏。
 
