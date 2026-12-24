@@ -25,6 +25,7 @@ disable-model-invocation: true
 - 查询或处理 PR 状态 → 走 **Babysit**（`skill://poteto-mode/playbooks/babysit.md`），首行以 `check`、`threads-only` 或 `drive` 开头再复述目标，不用同名外部 Skill。合入全绿 PR 栈 → 走 **Shipping** `playbook`。
 - bot 留下的评审评论 → 逐条按事实独立判断。
 - 长任务或无人值守任务 → **show-me-your-work**。要求持续推进到明确条件时，按 **Autonomous run**（`skill://poteto-mode/playbooks/autonomous-run.md`）负责唤醒和退出，具体工作仍走对应剧本。
+- 每个 PR 由主理代理带到合入 → **Autopilot-full**；只验证交接、不合入 → **Autopilot-stack**。两者和 **Shipping** 默认由本机代理执行，不要求云端工人。Autopilot 收到暂停时按第 7 步零写入，不走普通暂停的落盘流程。
 
 ## Principles
 
@@ -102,6 +103,12 @@ disable-model-invocation: true
 先核对授权、档位和宿主限制。OMP 角色列表显示的 `:level` 是该角色的档位，不是模型授权的档位上限。核对 `provider/model-id[@upstream]` 已获授权，再按 `omp models --json` 的 `thinking` 与会话限档选择支持的档位。例如 `@smol` 显示 DeepSeek `low` 不等于禁用同模型的 `high`。目录本身不授予模型权限。模型被拒后不再传同一选择器，不省略 `model` 碰运气。报告该席阻塞；按角色原值或默认值、调用方指定的备选、同家族最近合法档位的顺序提出可用选项，不自行替换。
 
 每个子代理干出来的活都归你负全责。必须亲自审它的 `diff` 并自己写总结。需要第二意见时，把相同的 `prompt` 发给另一家厂商的模型。
+
+**指定版本的本地隔离。** Shipping、Autopilot 和指定提交的验证优先用 OMP 原生隔离。先读 `help://eval/agents`。主对话用 `eval` 工具的 Python 接口 `h = agent(brief, agent="poteto-agent", model=selector, isolated=True, apply=False, merge=False)`，独立席先全派再收结果。经 `swarm` 等入口时按对应 Skill 选角色。`apply=False` 禁止自动集成，普通 `task` 只设 `isolated: true` 可能回写。不要再嵌套开工作树。
+
+- **起点。** 主对话先核实并取回所需提交，给出完整 SHA、父仓库路径和允许操作。原生隔离复制当前工作区，不接受起点 SHA。工人先确认自己确在独立副本，记录初始 HEAD、索引和工作树状态。在干净副本内用 `git switch --detach <完整SHA>` 切到指定版本，核对 `git rev-parse HEAD` 和工作树，再运行或从这里切出自己的分支。已有正确版本就不切。排除旧构建和缓存；不丢弃继承的修改，不在父目录切换。Windows 遇到 `dubious ownership` 时先确认本席挂载与可信来源，只给单条 Git 命令指定报错中该副本的精确 `safe.directory`，不用 `*`，不改全局配置。只运行可信且已获准执行的代码，隔离不是安全沙箱。
+- **交付。** 记录实际起点、目标版本和返回产物。`merge=False` 交补丁，可能包含从原工作区切到目标 SHA 的整段差异，不能直接当作 PR 增量。保留目标提交上的独立 diff 与验证回执，核对范围和重放结果。即使切回初始提交也可能捕获 LF/CRLF 差异，不自动采纳验证席补丁。需保留提交且获准创建本地分支时，只有已确认 `task.isolation.merge=branch` 才可省略 `merge=False`，仍显式传 `apply=False`。`merge=True` 不强制分支模式。核对实际返回的分支、父链和文件，不假定一定有分支。不为任务擅改全局配置。
+- **例外。** 只有继承的脏状态妨碍准确检出、必须同时保有多份互不干扰的现场且拆席也不行，或原生交付确实不能保留必要状态时，才记录原因并用 `ovnfs new --name <唯一名> --rev <完整SHA>`。派普通 `task` 明列目录和权限，先用 `git -C "<目录>" rev-parse HEAD` 核对，不再套原生隔离。只清理自己建的且成果已经保全的副本。版本不存在、后端不可用或无权操作就报阻塞，不拿父工作区顶替。
 
 **默认每次开新子代理。** 修一轮问题、后续跟进、失败重试或队列里的下一项，都交给全新子代理，并把原始 `brief`、中途下达的每一条新指示以及前任代理的报告和分支一并交过去。只有当工作严格依赖还留在原代理里的状态且迁移成本极高时，才续接旧子代理，包括它的本地 checkout、未提交改动或它手里仍在运行的进程。
 
