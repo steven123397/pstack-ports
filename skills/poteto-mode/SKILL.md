@@ -22,7 +22,7 @@ disable-model-invocation: true
 - 提交 commit 前 → 读并执行 `skill://deslop`，不拿文字清理代替代码清理。送审前 → **no-comments**。
 - 交付 UI / IDE / CLI → 优先用项目验证 Skill 实操。否则 Web 用 `eval` 工具的 `browser`，桌面和 IDE 用 `computer`，交互终端用真实 PTY。核对操作与结果，普通进程回退不算 PTY 实证。
 - 自己测出来的数值 → **benchmark-checklist**。
-- 查询或处理 PR 状态 → 走 **Babysit** `playbook`，不用同名外部 Skill。合入全绿 PR 栈 → 走 **Shipping** `playbook`。
+- 查询或处理 PR 状态 → 走 **Babysit**（`skill://poteto-mode/playbooks/babysit.md`），首行以 `check`、`threads-only` 或 `drive` 开头再复述目标，不用同名外部 Skill。合入全绿 PR 栈 → 走 **Shipping** `playbook`。
 - bot 留下的评审评论 → 逐条按事实独立判断。
 - 长任务或无人值守任务 → **show-me-your-work**。要求持续推进到明确条件时，按 **Autonomous run**（`skill://poteto-mode/playbooks/autonomous-run.md`）负责唤醒和退出，具体工作仍走对应剧本。
 
