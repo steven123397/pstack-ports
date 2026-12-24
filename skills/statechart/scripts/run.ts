@@ -167,13 +167,22 @@ const runToFiles = (
       for (const fd of fds) fs.closeSync(fd);
     }
     let error: Error | undefined;
-    const settle = (code: number | null) =>
+    const stop = () => {
+      if (child.pid !== undefined && child.exitCode === null && child.signalCode === null)
+        child.kill();
+    };
+    // Windows does not reap a child when its parent exits, and the worker can exit before
+    // TLC finishes. Kill only the still-running handle; the PID is never queried.
+    if (process.platform === "win32") process.once("exit", stop);
+    const settle = (code: number | null) => {
+      if (process.platform === "win32") process.off("exit", stop);
       resolve({
         status: error ? null : code,
         stdout: files[0],
         output: joined(files),
         error,
       });
+    };
     child.on("error", (e) => {
       error = e;
       if (child.pid === undefined) settle(null);
