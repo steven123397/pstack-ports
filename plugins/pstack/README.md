@@ -7,7 +7,7 @@ codex plugin marketplace add steven123397/pstack-ports --ref codex
 codex plugin add pstack@pstack-ports
 ```
 
-在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。60 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
+在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。59 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
 
 在新会话中输入 `$pstack:setup-pstack`，选择项目级或用户级注册三个角色（Python 3.11+）。想节省 Astra 额度，可输入 `$pstack:setup-pstack 启用任务分级，常规任务用 6.2 Sol high，工程判断跟随主会话`。主会话可选 6.3 Astra medium。普通安装默认继承。更新插件后重跑配置，卸载前先让该技能移除托管角色。手动修改过的文件会保留。本地执行时可按需启用独立工作树和任务交接。
 
@@ -122,7 +122,6 @@ $pstack:interrogate 审一下这个 PR。
 | [`/swarm`](./skills/swarm/SKILL.md) | 想让 N 个并行 worker 分片覆盖或同题赛马，最后收回一份紧凑汇总报告。 |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | 手头有份 `diff`，想让不同模型轮番去攻破它，只留下实跑验证过的问题条目。 |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | 想从你实际干活的历史记录里提炼出属于你自己的 `<你的名字>-mode` 技能。 |
-| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 想搭一个点按钮就能通过 webhook 唤醒 Grok Bot 的页面或面板，包含 sender key 安全托管和 Tailscale 暴露。 |
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 注册、更新或移除三个 Codex 角色，按需指定模型和推理档位。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 一个长任务刚落地，想把踩过的坑和有效套路沉淀成对现有 `skill` 的具体修改。 |
 | [`/correct`](./skills/correct/SKILL.md) | 老是在同类低级错误上反复纠正代理。挖掘历史里的重复错误类型，按能生效的最高层级根治（先架构，再类型/lint/CI，再测试，文档放最后），并维护一张「规则与强制执行机制对照表」。 |
@@ -251,12 +250,6 @@ Codex 的计划模式 已经很好用，跟 `pstack` 配合得很顺。不过就
 直接敲 [`/automate-me`](./skills/automate-me/SKILL.md)。它会翻你近期的对话记录，根据你平时真实的干活习惯起草一份 `<你的名字>-mode` `skill`，底层依然走 `pstack` 路由。你既保留了 `pstack` 的底座，又能拥有与 `poteto-mode` 并列的个人模式。
 
 用 [`$pstack:setup-pstack`](./skills/setup-pstack/SKILL.md) 检查三个角色的配置。模型与推理档位默认沿用父会话，速度由宿主管理。只在确认宿主可用且你明确选择时才写入覆盖项。重跑时也可以让单个角色恢复继承。
-
-## Automations
-
-`pstack` 还附带了一套默认休眠的 [Benny 自动化包](./automations/benny/)。Benny 负责分诊 Slack 上的问题反馈，然后用真实 UI 证据复现并修复确认的 bug。它的文件不会注册成斜杠 `skill`。
-
-要配置 Benny，让 Codex 读 [FOR_AGENTS.md](./automations/benny/FOR_AGENTS.md)。先验证目标仓库、Slack 和工单权限，再按需启用两项本地任务。卸载前按 [Benny 说明](./automations/benny/README.md) 停用。
 
 ## 许可
 

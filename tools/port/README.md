@@ -22,7 +22,7 @@ python -m unittest discover -s tools/port -v
 
 从分支根目录执行 `python -X utf8 tools/port/policies.py --check` 检查显式调用策略。省略 `--check` 可补齐缺失文件、清理内容完全匹配生成模板的失效文件。遇到手工配置会保留原文件并报错。两个插件清单的名称、版本与许可证应同时更新。
 
-在独立 CODEX_HOME 中按根 README 安装，检查安装目录包含 `worker.md`、24 条原则和 59 份策略，无 Git 元数据、依赖目录或日志。安装后启动新会话，检查普通请求只发现 setup-pstack，显式调用可读取其他技能。卸载后确认对应版本缓存消失。
+在独立 CODEX_HOME 中按根 README 安装，检查安装目录包含 `worker.md`、24 条原则和 58 份策略，无 Git 元数据、依赖目录或日志。安装后启动新会话，检查普通请求只发现 setup-pstack，显式调用可读取其他技能。卸载后确认对应版本缓存消失。
 
 ## P3 本地复验
 

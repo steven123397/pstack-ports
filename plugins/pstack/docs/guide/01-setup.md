@@ -7,7 +7,7 @@ codex plugin marketplace add steven123397/pstack-ports --ref codex
 codex plugin add pstack@pstack-ports
 ```
 
-在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。60 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
+在新会话中输入 `$pstack:poteto-mode` 显式调用。PowerShell 命令行传入技能名时使用单引号。59 个技能中仅 `setup-pstack` 允许隐式发现，其他技能仍可通过完整名称调用。
 
 ## 注册角色与选择模型
 

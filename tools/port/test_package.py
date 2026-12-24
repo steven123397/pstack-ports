@@ -24,8 +24,10 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(manifest["extensions"]["com.openai"]["interface"], compat["interface"])
         self.assertEqual(package / compat["skills"], policies.SKILLS)
         self.assertTrue((package / compat["interface"]["logo"]).is_file())
-        self.assertEqual(len(list(policies.SKILLS.glob("*/SKILL.md"))), 60)
-        self.assertEqual(len(list(policies.SKILLS.glob("*/agents/openai.yaml"))), 59)
+        self.assertEqual(len(list(policies.SKILLS.glob("*/SKILL.md"))), 59)
+        self.assertFalse((package / "automations/benny").exists())
+        self.assertFalse((policies.SKILLS / "make-bot-ui").exists())
+        self.assertEqual(len(list(policies.SKILLS.glob("*/agents/openai.yaml"))), 58)
         self.assertFalse((policies.SKILLS / "setup-pstack/agents/openai.yaml").exists())
         self.assertEqual(policies.sync(policies.SKILLS, check=True), [])
 

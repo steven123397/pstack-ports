@@ -9,16 +9,14 @@
 | 本地 CLI 0.178.0 | [临时市场测试](../tools/port/README.md#发布前检查) 从 P6 安装，在相同版本号下重新添加当前包并逐文件核对，卸载后回退到 P6，确认新增脚本消失，最后卸载并移除市场 | 本轮没有发布或更新远程市场 |
 | 桌面 App 26.1215.9514.0 | 核对本机安装版本。P1 的 App Server 测试见下文 | 桌面选择器、升级刷新、定时唤醒和无人值守操作未实测 |
 | 文件清单 | 643 个源文件均有映射，含 60 个技能、24 条原则和 22 个 playbook。策略检查、相对链接、标题锚点无新增问题 | 历史 Claude Code 对照页、插图原文和 TypeScript 同名函数有保留命中 |
-| 行为 | 25 项 Python 测试通过。P1 回环测试区分显式和隐式调用，本轮核对 59 份显式策略。输入不全不会覆盖交接，未确认权限的模拟事件停止，独立进程切换工作树后能恢复任务 | 缺少会话工具时的人工交接、真实模型触发准确率、跨厂商评测未实测 |
-| 工作流 | P6 的 60 项 Bun 测试和类型检查通过。P7 两阶段领取使用离线样例 | 没有执行真实 PR 写操作、Slack 外发、工单创建或部署 |
+| 行为 | 25 项 Python 测试通过。P1 回环测试区分显式和隐式调用，本轮核对 59 份显式策略。输入不全不会覆盖交接，独立进程切换工作树后能恢复任务 | 缺少会话工具时的人工交接、真实模型触发准确率、跨厂商评测未实测 |
+| 工作流 | P6 的 60 项 Bun 测试和类型检查通过。 | 没有执行真实 PR 写操作、Slack 外发、工单创建或部署 |
 
 [维护工具](../tools/port/README.md) 的三方对照已用 `main:pstack-zh` 运行，本次与固定基线无差异。另用构造的新增、删除、改写和本地冲突测试输出。
 
 ## P7 本地历史和可选任务
 
 [交接脚本](../plugins/pstack/skills/poteto-mode/scripts/checkpoint.py) 在 Git 公共目录的 `pstack/handoffs/` 下按任务存储，先原子替换记录再更新最近任务索引。换 worktree 仍可按 ID 接续，独立克隆没有这些本地记录。线程 ID 用于索引，缺少会话工具或原始轨迹时只认能核实的证据。
-
-[Benny](../plugins/pstack/automations/benny/README.md) 需要另行配置。安装插件不会建立调度。领取记录按仓库、阶段、频道和根消息去重，保存在 Git 公共目录。权限由执行任务的代理核实，脚本只检查声明和事件字段。模拟测试覆盖跨工作树接续、未完成输入、缺少预检、频道错误、回复和重复领取。未连接 Slack、工单系统或真实定时任务。
 
 ## P6 本地 PR 工作流
 
@@ -68,7 +66,7 @@ Windows，codex-cli 0.178.0，Python 3.11，隔离 CODEX_HOME。按[官方角色
 
 Windows，codex-cli 0.178.0，独立 CODEX_HOME。以下记录针对 codex 分支的 P1 插件。后面的基线章节记录移植前的实验。
 
-- GitHub 市场以 `--ref codex` 安装，首个验收快照为 `b42dd28`。市场名 `pstack-ports`，插件名 `pstack`。插件内保留便携清单和兼容清单，安装范围仅限 `plugins/pstack/`。技能引用的指南、脚本、`worker.md`、24 条原则和许可证随包。Benny 保留在原相对位置，未启用自动化。
+- GitHub 市场以 `--ref codex` 安装，首个验收快照为 `b42dd28`。市场名 `pstack-ports`，插件名 `pstack`。插件内保留便携清单和兼容清单，安装范围仅限 `plugins/pstack/`。技能引用的指南、脚本、`worker.md`、24 条原则和许可证随包。
 - 本地缓存 701 个文件与源目录逐字节一致，无 Git 元数据、node_modules 或日志。远程安装同为 701 个文件。脚本目录没有 CRLF 或混合换行。本地移除插件后版本缓存消失，市场可移除。临时目录下 CLI 的 PATH 别名警告未影响测试。
 - 本地与远程实测 App Server 的 skills/list 均返回 60 个启用技能，零加载错误。用回环模拟提供方检查本地 CLI 请求和远程安装后的 App Server turn/start。普通输入仅发现 pstack:setup-pstack，显式选择 pstack:poteto-mode 才注入正文。未调用线上模型，未在日常桌面配置中安装插件。
 - 尚待 GUI 验收市场选择、技能选择器和更新后刷新。角色注册与工作流执行分别在 P2、P3 验证。
@@ -160,7 +158,7 @@ codex plugin add psprobe@pslocal --json
 | poteto-mode | 验证 `worker.md` 首读、完整技能与 24 条原则的按需读取、角色复用条件、结果回收 |
 | arena、swarm、interrogate | 实测独立上下文、隔离输出、并发限制和失败回收。异厂商裁判不可用时，单独记录是否改用独立同模型裁判，待定 |
 | 22 个 playbooks | 检查 /loop、事件唤醒、交接和退出条件。autopilot-stack 在验证通过后不得自行合并 |
-| recall、reflect、automate-me、Benny | 区分本地历史、定时任务和外部连接权限。Benny 继续作为可选组件，避免自动启用 |
+| recall、reflect、automate-me | 区分本地历史、定时任务和外部连接权限 |
 | 脚本和指南 | 检查 statechart、worktree-audit.sh、日志路径、命令示例和跨技能链接，分别验证 CLI 与 App |
 
 官方参考包括[技能调用策略](https://learn.chatgpt.com/docs/build-skills)、[代理定义与继承](https://learn.chatgpt.com/docs/agent-configuration/subagents)和[自动化运行环境](https://learn.chatgpt.com/docs/automations?surface=app)。文档描述不代表本机已经通过验收。

@@ -1,4 +1,4 @@
-"""Local, offline handoff and optional Benny acceptance cases."""
+"""Local, offline handoff acceptance cases."""
 import json
 from pathlib import Path
 import subprocess
@@ -10,7 +10,6 @@ import check
 
 PACKAGE = check.ROOT / check.PACKAGE
 HANDOFF = PACKAGE / "skills/poteto-mode/scripts/checkpoint.py"
-CLAIM = PACKAGE / "automations/benny/claim.py"
 
 
 class LocalRuns(unittest.TestCase):
@@ -26,10 +25,10 @@ class LocalRuns(unittest.TestCase):
                      ["worktree", "add", "--detach", str(self.other)]]:
             subprocess.run(["git", *args], cwd=self.repo, capture_output=True, check=True)
 
-    def call(self, script, *args, event=None, other=False, ok=True):
+    def call(self, script, *args, other=False, ok=True):
         p = subprocess.run([sys.executable, "-X", "utf8", script, *args],
                            cwd=self.other if other else self.repo,
-                           input=json.dumps(event), capture_output=True, encoding="utf-8")
+                           capture_output=True, encoding="utf-8")
         self.assertEqual(p.returncode == 0, ok, p.stderr)
         return p.stdout.strip()
 
@@ -48,18 +47,3 @@ class LocalRuns(unittest.TestCase):
         self.call(HANDOFF, "show", "../one", ok=False)
         self.call(HANDOFF, "save", "one", "--goal", "partial", ok=False)
         self.assertEqual(json.loads(self.call(HANDOFF, "show")), latest)
-
-    def test_claims_are_per_stage_across_worktrees(self):
-        event = dict(source_channel_id="C123", message_ts="1735000000.001")
-        def claim(stage, *flags, **kwargs):
-            return self.call(CLAIM, stage, "--channel", "C123", *flags, event=event, **kwargs)
-        claim("triage", ok=False)
-        self.assertEqual(claim("triage", "--dry-run"), "dry-run")
-        self.assertFalse((self.repo / ".git/pstack/benny").exists())
-        self.assertEqual(claim("triage", "--verified"), "claimed")
-        self.assertEqual(claim("triage", "--verified", other=True), "duplicate")
-        self.assertEqual(claim("reproduce", "--verified", other=True), "claimed")
-        event.update(thread_ts="1.2")
-        claim("triage", "--verified", ok=False)
-        event.update(thread_ts="", source_channel_id="OTHER")
-        claim("triage", "--verified", ok=False)

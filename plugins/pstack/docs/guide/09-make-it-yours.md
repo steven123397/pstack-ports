@@ -101,10 +101,6 @@ $pstack:poteto-mode 更新一下 review skill，让它把漏写的 migration 标
 
 接受裁判结论之前，自己把每份产出都看一遍。如果你跟裁判意见不一致，先怀疑评分标准没写准，别先怀疑你自己的判断。
 
-## 用 `/make-bot-ui` 搭一个机器人面板
-
-这里还有一个面向 Grok Bot 用户的场景 `skill`。[`/make-bot-ui`](../../skills/make-bot-ui/SKILL.md) 帮你搭一个轻量网页，上面的按钮可以通过 webhook routine 唤醒机器人，比如快速滑过一条待审队列，每划一项就让机器人执行对应操作。webhook 的 sender key 保存在你本机服务端里，绝不暴露给浏览器或聊天框。里面也顺带讲了怎么通过 Tailscale 把页面暴露出来。
-
 **避坑提醒：** 干活中途发现 `skill` 抽风，别顺手在当前业务分支里改它。另开一个独立 PR 修 `skill`，手头任务照常推进。把 `skill` 改动夹杂在业务功能 PR 里，既不好审，也没法单独做评估。
 
 下一篇：[实用套路与常见深坑](./10-recipes-and-pitfalls.md)。

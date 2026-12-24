@@ -24,6 +24,8 @@ PACKAGE = "plugins/pstack/"
 
 
 def destination(src):
+    if src.startswith(("skills/make-bot-ui/", "automations/benny/")):
+        return None, "Excluded from the Codex distribution"
     if src in MOVES:
         return MOVES[src]
     if src.startswith(PACKAGED) or src in {"README.md", "plugin.json"}:

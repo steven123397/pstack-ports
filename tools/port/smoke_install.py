@@ -47,7 +47,9 @@ def main():
             target = Path(info["installedPath"]).resolve()
             assert target.is_relative_to(home), target
             source = market / "plugins/pstack"
-            assert len(list(target.glob("skills/*/SKILL.md"))) == 60
+            for component in ("skills/make-bot-ui", "automations/benny"):
+                assert (target / component).exists() == (source / component).exists(), component
+            assert len(list(target.glob("skills/*/SKILL.md"))) == len(list(source.glob("skills/*/SKILL.md")))
             for file in source.rglob("*"):
                 if file.is_file():
                     assert file.read_bytes() == (target / file.relative_to(source)).read_bytes(), file

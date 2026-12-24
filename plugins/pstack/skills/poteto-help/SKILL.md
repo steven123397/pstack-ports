@@ -92,7 +92,6 @@ description: 引导用户完成 pstack 配置、上手 /poteto-mode，以及按�
 | 把刚落地任务的经验教训沉淀成对现有 `skill` 的具体修改 | [`/reflect`](../reflect/SKILL.md) |
 | 根治代理在仓库里反复犯的同类错误 | [`/correct`](../correct/SKILL.md) |
 | 审计面向代理的散文，把可强制规则换成代码和检查，剩余文本按盲测消融删减 | [`/no-prose`](../no-prose/SKILL.md) |
-| 搭一个点按钮就能通过 webhook 唤醒 Grok Bot 的面板页面 | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
 | 摸清 `pstack` 怎么用、该挑哪个工具 | `/poteto-help` |
 
 如果同级目录下多出了上表没收录的新 `skill`，读它的 frontmatter 按 `description` 路由。`principle-*` 目录见下面的 `playbook` 与 `principle` 一节。
