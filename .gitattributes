@@ -7,3 +7,9 @@
 # Extensionless launch scripts have no suffix rule; cover the scripts trees too.
 skills/*/scripts/** text eol=lf
 *.tsv  text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+LICENSE text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.png  binary
